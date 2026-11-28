@@ -1,55 +1,75 @@
 {
-  "note": "The API is tried first. The browser is the fallback, and nothing counts as done until the check has seen evidence.",
+  "note": "The API is tried first, every browser action passes a gate and every request a network guard, and nothing counts as done until the check has seen evidence.",
   "details": "architecture.md",
   "nodes": [
     {
       "id": "task",
-      "label": "Task",
+      "label": "Task, evidence and envelope",
       "col": 0,
-      "row": 0,
+      "row": 1,
       "kind": "person"
     },
     {
       "id": "route",
       "label": "Router",
       "col": 1,
-      "row": 0
+      "row": 1
     },
     {
       "id": "api",
-      "label": "API call",
+      "label": "API adapter, then a state probe",
+      "col": 1,
+      "row": 0
+    },
+    {
+      "id": "reader",
+      "label": "Page reader, script in the page",
       "col": 2,
       "row": 0
     },
     {
       "id": "agent",
-      "label": "Browser agent",
+      "label": "Agent loop, model or stand-in",
       "col": 2,
       "row": 1
     },
     {
-      "id": "page",
-      "label": "Page reader",
+      "id": "gate",
+      "label": "Action gate, plain code",
       "col": 3,
       "row": 1
     },
     {
       "id": "pw",
-      "label": "Headless browser",
+      "label": "Browser, Playwright",
       "col": 4,
       "row": 1
     },
     {
-      "id": "check",
-      "label": "Completion check",
-      "col": 3,
-      "row": 0
+      "id": "guard",
+      "label": "Network guard, allowed sites only",
+      "col": 5,
+      "row": 1
     },
     {
-      "id": "done",
-      "label": "Result and step log",
+      "id": "check",
+      "label": "Completion check, plain code",
+      "col": 2,
+      "row": 2
+    },
+    {
+      "id": "store",
+      "label": "Run store, SQLite",
+      "col": 3,
+      "row": 2,
+      "kind": "storage"
+    },
+    {
+      "id": "person",
+      "label": "Person, at the console",
       "col": 4,
-      "row": 0
+      "row": 2,
+      "kind": "person"
     }
   ],
   "edges": [
@@ -60,39 +80,57 @@
     {
       "from": "route",
       "to": "api",
-      "label": "API exists"
-    },
-    {
-      "from": "api",
-      "to": "agent",
-      "label": "error"
+      "label": "API first"
     },
     {
       "from": "route",
       "to": "agent",
-      "label": "no API"
+      "label": "no API, or fallback"
+    },
+    {
+      "from": "route",
+      "to": "check",
+      "label": "done by API"
     },
     {
       "from": "agent",
-      "to": "page",
-      "label": "read"
+      "to": "gate",
+      "label": "one action"
     },
     {
-      "from": "page",
+      "from": "gate",
       "to": "pw",
-      "label": "act"
+      "label": "allowed"
     },
     {
-      "from": "api",
-      "to": "check"
+      "from": "pw",
+      "to": "guard",
+      "label": "every request"
+    },
+    {
+      "from": "pw",
+      "to": "reader",
+      "label": "rendered page"
+    },
+    {
+      "from": "reader",
+      "to": "agent",
+      "label": "short list"
+    },
+    {
+      "from": "gate",
+      "to": "person",
+      "label": "hand-off"
     },
     {
       "from": "agent",
-      "to": "check"
+      "to": "check",
+      "label": "claim"
     },
     {
       "from": "check",
-      "to": "done"
+      "to": "store",
+      "label": "verdict"
     }
   ]
 }
