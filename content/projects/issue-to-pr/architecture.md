@@ -1,15 +1,17 @@
 ## What each part does
 
-- **GitHub App.** Receives the webhook when an issue is labelled, and later opens the pull request. It holds the only credential in the system.
-- **Runner.** A Python service that owns one run. It starts the container, drives the agent loop, counts attempts, enforces the limits and records every step.
-- **Agent.** The model and a short system prompt. It can do nothing except call the tools it is given.
-- **Tool servers.** Three small MCP servers that run inside the container: repository, shell and tests. They are the agent's whole world.
-- **Sandbox.** One Docker container per run. The repository is cloned and its dependencies installed while the network is on. Then the network is cut for the rest of the run.
-- **Run store.** A table of runs and steps, so any run can be read back later.
+- **GitHub issue.** A label, or a `/agent fix` comment from someone with write access, asks for a run. The GitHub App's webhook checks the signature and queues it.
+- **Web app.** Starts a run on an allowed local repository, follows it live and lists every run.
+- **Runner.** A Python service outside the sandbox that owns one run. It builds the image, starts the containers, drives the agent loop, enforces the limits and computes the verdict. It holds the GitHub token.
+- **Coding agent.** The model and a short system prompt. It can only call its tools.
+- **MCP servers.** `repo`, `shell` and `tests`, inside the container. `submit` and `give_up` are the runner's own tools.
+- **Docker sandbox.** The agent's container: no network, an unprivileged user, a read-only root.
+- **Verdict.** The runner replays the patch in a fresh container from the clean image.
+- **Run store.** SQLite tables of runs and steps, so any run can be read back.
 
 ## What crosses each arrow
 
-- **Issue to agent.** The title, the body and the comments, passed as data.
-- **Agent to tools.** Tool calls with typed arguments.
-- **Tools to tests.** A test selection goes in. A structured result comes out: which tests failed, and the last lines of each failure.
-- **Tests to pull request.** Only a diff. The runner takes the patch out of the container and pushes it itself, so the container never holds a token.
+- **Runner to agent.** The issue as data: its title and body, and comments from trusted people only.
+- **Sandbox to verdict.** Only the patch.
+- **Verdict to agent.** A failed check, for up to three attempts.
+- **Verdict to pull request.** A verified patch, pushed by the runner as a draft. This step has run against a fake GitHub only.
