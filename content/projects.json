@@ -181,8 +181,7 @@
     "status": "shipped",
     "summary": "A coding agent that reads a GitHub issue, reproduces it with a failing test and fixes the code in a Docker sandbox with no network. The runner replays the patch in a fresh container before a draft pull request opens for a person to review. The GitHub path has run against a fake GitHub only.",
     "stack": ["Python", "MCP", "Docker", "FastAPI", "SQLite", "GitHub App", "pytest", "SWE-rebench"],
-    "repo": null,
-    "sourceNote": "Built and measured. The repository is private for now, and there is no public demo yet.",
+    "repo": "gb369rtl/issue-to-pr",
     "highlights": [
       {
         "type": "feat",
@@ -214,8 +213,7 @@
     "status": "shipped",
     "summary": "A supervisor plans a question, parallel searchers read and store pages, and one writer call builds a report in which every fact cites one to three stored passages. A separate checker reads each claim against those passages, and what fails is rewritten or dropped and listed as not confirmed. Measured on one question so far, with every run stopped at its spend cap.",
     "stack": ["Python", "LangGraph", "FastAPI", "PostgreSQL", "Server-Sent Events", "Docker Compose", "pytest"],
-    "repo": null,
-    "sourceNote": "Built and measured. The repository is private for now, and there is no public demo yet.",
+    "repo": "gb369rtl/deep-research",
     "highlights": [
       {
         "type": "feat",
@@ -247,8 +245,7 @@
     "status": "shipped",
     "summary": "A check for pull requests that change an agent. It replays recorded runs with every tool answered from the recording, and tests each case's tool calls against a baseline measured on the approved build. One small study with Claude Haiku 5.5 on the sample agent caught 7 of 10 changes meant as harmful, and failed 3 of 10 meant as harmless and 0 of 5 unchanged runs, with wide intervals.",
     "stack": ["Python", "FastAPI", "pytest", "GitHub Actions", "Docker"],
-    "repo": null,
-    "sourceNote": "Built and measured. The repository is private for now, and there is no public demo yet.",
+    "repo": "gb369rtl/trajectory-gate",
     "highlights": [
       {
         "type": "feat",
@@ -280,8 +277,7 @@
     "status": "shipped",
     "summary": "A Python library that records an OpenTelemetry span for every model call and tool call, with tokens and cost on each model call. A guard inside the run reserves each call's worst case and stops the run, or moves it to a cheaper model, when that would cross the limit. A viewer reads the runs back and adds up cost by customer, user and day.",
     "stack": ["Python", "OpenTelemetry", "SQLite", "FastAPI", "Docker"],
-    "repo": null,
-    "sourceNote": "Built and measured. The repository is private for now, and there is no public demo yet.",
+    "repo": "gb369rtl/agent-tracer",
     "highlights": [
       {
         "type": "feat",
@@ -313,8 +309,7 @@
     "status": "shipped",
     "summary": "A voice support agent in the browser: speech in, tool lookups, speech out sentence by sentence, on local speech models. It pauses when the caller talks over it, keeps only what they heard, and reads a spoken order number back before looking it up. Measured on 20 scripted calls with a synthetic caller, with no phone line.",
     "stack": ["Python", "FastAPI", "WebSockets", "Silero VAD", "faster-whisper", "Piper", "SQLite", "Docker"],
-    "repo": null,
-    "sourceNote": "Built and measured. The repository is private for now, and there is no public demo yet.",
+    "repo": "gb369rtl/voice-desk",
     "highlights": [
       {
         "type": "feat",
@@ -346,8 +341,7 @@
     "status": "shipped",
     "summary": "Finishes a task in a real browser when there is no API, or when the API fails. Plain code checks every action against the task's limits, a network guard refuses other sites, and success is reported only after a separate check has seen evidence. Measured on its own three demo sites, not on live sites.",
     "stack": ["Python", "Playwright", "FastAPI", "SQLite", "Docker", "GitHub Actions"],
-    "repo": null,
-    "sourceNote": "Built and measured. The repository is private for now, and there is no public demo yet.",
+    "repo": "gb369rtl/browser-agent",
     "highlights": [
       {
         "type": "feat",
@@ -379,8 +373,7 @@
     "status": "shipped",
     "summary": "Question answering over documents where every sentence carries a quote that code finds in its passage and a judge model checks for support. In one run of the default setup on 84 questions over ten documents, Claude Opus 5.5 got 83.1% of the answerable ones right, refused 7.0% wrongly, and refused all 13 the documents do not cover.",
     "stack": ["Python", "FastAPI", "NumPy", "PostgreSQL", "pgvector", "Docker", "GitHub Actions"],
-    "repo": null,
-    "sourceNote": "Built and measured. The repository is private for now, and there is no public demo yet.",
+    "repo": "gb369rtl/cited-answers",
     "highlights": [
       {
         "type": "feat",

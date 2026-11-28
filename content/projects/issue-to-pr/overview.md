@@ -40,4 +40,4 @@ Not measured yet: a sample of 50, a control agent, whether people would merge th
 
 ## Where it stands
 
-Built and measured. The suite has 154 tests. The repository is private for now, and there is no public demo yet.
+Built and measured. The suite has 154 tests. The code is public on GitHub. There is no live demo yet.

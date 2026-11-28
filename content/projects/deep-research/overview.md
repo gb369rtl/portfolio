@@ -40,4 +40,4 @@ Not measured yet: support rate, coverage and answer correctness over a question 
 
 ## Where it stands
 
-Built, and measured on one question so far. The suite has 91 tests. The repository is private for now, and there is no public demo yet.
+Built, and measured on one question so far. The suite has 91 tests. The code is public on GitHub. There is no live demo yet.

@@ -39,4 +39,4 @@ Not measured yet: the full 40 changes and 20 A/A runs, a second model, and a liv
 
 ## Where it stands
 
-Built and measured. The suite has 188 tests. The repository is private for now, and there is no public demo yet. It grows out of the replay tests I built for the approvals system at work.
+Built and measured. The suite has 188 tests. The code is public on GitHub. There is no live demo yet. It grows out of the replay tests I built for the approvals system at work.

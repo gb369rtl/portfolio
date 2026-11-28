@@ -38,4 +38,4 @@ Not measured yet: cost against a provider's invoice, the guard against a real mo
 
 ## Where it stands
 
-Built and measured. The suite has 141 tests. The repository is private for now, and there is no public demo yet. It generalizes the tracing and the cost ledger I run for the approvals system at work.
+Built and measured. The suite has 141 tests. The code is public on GitHub. There is no live demo yet. It generalizes the tracing and the cost ledger I run for the approvals system at work.

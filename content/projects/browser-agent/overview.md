@@ -41,4 +41,4 @@ Not measured yet: live sites, other providers' models, an injected page that foo
 
 ## Where it stands
 
-Built and measured. The suite has 80 tests. The repository is private for now, and there is no public demo yet.
+Built and measured. The suite has 80 tests. The code is public on GitHub. There is no live demo yet.

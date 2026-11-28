@@ -41,4 +41,4 @@ Not measured yet: real voices, a network or phone line, and whether a model's po
 
 ## Where it stands
 
-Built and measured. The suite has 145 tests. The repository is private for now, and there is no public demo yet.
+Built and measured. The suite has 145 tests. The code is public on GitHub. There is no live demo yet.
