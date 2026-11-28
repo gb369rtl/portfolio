@@ -344,6 +344,7 @@
     "summary": "Finishes a task in a real browser when there is no API, or when the API fails. Plain code checks every action against the task's limits, a network guard refuses other sites, and success is reported only after a separate check has seen evidence. Measured on its own three demo sites, not on live sites.",
     "stack": ["Python", "Playwright", "FastAPI", "SQLite", "Docker", "GitHub Actions"],
     "repo": "gb369rtl/browser-agent",
+    "live": "https://gb369rtl.github.io/browser-agent/",
     "highlights": [
       {
         "type": "feat",

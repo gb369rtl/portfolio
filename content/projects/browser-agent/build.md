@@ -13,7 +13,7 @@
 
 ## How it is tested
 
-The suite has 80 tests. The browser ones run headless Chromium against the demo sites. None calls a model: the agent is the stand-in or a script. A CI workflow in the repository runs them on every push and pull request, and a second job builds the image and checks that the container answers its health check.
+The suite has 92 tests. The browser ones run headless Chromium against the demo sites. None calls a model: the agent is the stand-in or a script. A CI workflow in the repository runs them on every push and pull request, and a second job builds the image and checks that the container answers its health check.
 
 Each hole closed in stage 7 was first shown by a test that failed: a `data:` page, a WebSocket from a Worker, Enter in a field that saved a form, a payment step in German.
 
