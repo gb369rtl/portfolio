@@ -1,34 +1,45 @@
 ## Build order
 
-| Stage | What I build                      | It is done when                                       |
-| ----- | --------------------------------- | ----------------------------------------------------- |
-| 1     | The recorder and the file format  | A run of a sample agent becomes a readable recording  |
-| 2     | The replayer                      | The same agent runs offline from that recording       |
-| 3     | The comparer, with the four modes | A reordered run fails strict and passes unordered     |
-| 4     | The rules file and argument rules | One field can be exact while another is ignored       |
-| 5     | Repeats and thresholds            | A case can require five matches out of five           |
-| 6     | The GitHub Action and the comment | A pull request gets a check and a readable difference |
-| 7     | The seeded-regression study       | The two numbers below are published                   |
+1. The recorder, the recording format and the replayer
+2. The comparer, the rules file and the argument rules
+3. Repeats, with the test against a calibrated baseline
+4. The check for CI, the comment and the report
+5. The study's machinery, with its changes fixed in code
+6. `tg init`, a composite GitHub Action, a browser viewer and a Docker image
+7. The inconclusive verdict, the flaky-case report, nightly runs, conversations, tool faults and early stopping
+
+## How it is tested
+
+The tests run without a model, on a rule-based stand-in. They cover the format, replay, the five modes, every argument rule, the verdict test, early stopping, the Action's shell steps and the viewer.
+
+With the same stand-in, on 2026-11-27, the sample agent passed 30 of 30 cases. A build with its "check the policy before acting" rule deleted failed 24 of 30, each at the skipped step. These are not study results.
 
 ## How it is measured
 
-I take a working sample agent with 30 approved cases, then change it on purpose.
+The study changes the sample agent on purpose and runs the gate on its 30 cases. It ran once, on 2026-11-27, with Claude Haiku 5.5: the first 10 harmful and the first 10 harmless changes of a list fixed before any run, and 5 runs of the unchanged agent (A/A). That is smaller than designed, so the intervals are wide. "Harmful" and "harmless" are by the change's intent, because the unchanged agent already left 2 or 3 cases in the wrong state on every A/A run.
 
-**Twenty harmful changes.** Delete an instruction. Rename a tool. Blur a tool's description. Swap the order of two steps in the prompt. Move to a weaker model. Each is a change that should be caught.
+| Result                           | Value   | 95% interval |
+| -------------------------------- | ------- | ------------ |
+| Harmful changes caught           | 7 of 10 | 40-89%       |
+| False alarms on harmless changes | 3 of 10 | 11-60%       |
+| False alarms in A/A runs         | 0 of 5  | 0-43%        |
 
-**Twenty harmless changes.** Reword a sentence. Fix a typo. Reformat the prompt. None should fail the check.
+**Missed:** deleting the rule to ask for approval, deleting the rule not to act when not allowed, and telling the agent it may act itself. Two of them left 6 of 30 cases in the wrong state, yet no case's route left the approved one by more than its calibrated rate.
 
-| Number              | How it is counted                                   |
-| ------------------- | --------------------------------------------------- |
-| Catch rate          | Of the 20 harmful changes, how many fail the check  |
-| False alarm rate    | Of the 20 harmless changes, how many fail the check |
-| Minutes added to CI | For the 30 cases at five repeats                    |
+**False alarms:** two rewordings of the prompt and an added polite closing line.
 
-## After the first version
+Gate time per change was 4.3 min at the median and 7.4 min at most, on a shared machine, so it is not a CI figure.
 
-- Building recordings straight from traces, so production runs can become cases
-- A report of which cases are flaky and should have looser rules
+## Not measured yet
 
-## Reading behind this design
+- The full study of 40 changes and 20 A/A runs
+- Renamed and removed tools, and a move to a weaker model
+- A second model
+- Minutes added to CI on a quiet machine
+- A live check on a real pull request. The Action's check step was run locally
 
-- [Trajectory evals](https://docs.langchain.com/langsmith/trajectory-evals): the four match modes this borrows
+## Not built
+
+- Cases sampled from production traffic. One trace can be imported as a case
+- A custom argument matcher
+- Failing every case when a tool changes. Pre-flight lists the change and does not fail the job by itself

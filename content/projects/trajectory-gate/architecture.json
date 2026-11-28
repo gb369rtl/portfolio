@@ -1,49 +1,56 @@
 {
-  "note": "Recordings feed the replay. The same steps pass; a changed sequence stops the merge and shows the author what moved.",
+  "note": "Recordings feed the replay, each case's deviations are tested against its measured baseline, and the report shows the author where a run left the approved route.",
   "details": "architecture.md",
   "nodes": [
     {
       "id": "pr",
-      "label": "Pull request",
+      "label": "Pull request, or nightly run",
       "col": 0,
       "row": 0
     },
     {
       "id": "ci",
-      "label": "GitHub Action",
+      "label": "GitHub Action, runs tg check",
       "col": 1,
       "row": 0
     },
     {
       "id": "rec",
-      "label": "Approved recordings",
+      "label": "Approved recordings, with rules",
       "col": 1,
       "row": 1,
       "kind": "storage"
     },
     {
       "id": "run",
-      "label": "Replay on new build",
+      "label": "Replay on new build, tools from recording",
       "col": 2,
       "row": 0
     },
     {
       "id": "cmp",
-      "label": "Compare tool calls",
+      "label": "Compare tool calls, under the rules",
       "col": 3,
       "row": 0
     },
     {
-      "id": "ok",
-      "label": "Check passes",
+      "id": "base",
+      "label": "Baseline, rate per case",
+      "col": 3,
+      "row": 1,
+      "kind": "storage"
+    },
+    {
+      "id": "ver",
+      "label": "Verdict, binomial test",
       "col": 4,
       "row": 0
     },
     {
-      "id": "bad",
-      "label": "Check fails, with diff",
-      "col": 4,
-      "row": 1
+      "id": "rep",
+      "label": "Report, comment and HTML",
+      "col": 5,
+      "row": 0
     },
     {
       "id": "dev",
@@ -68,22 +75,31 @@
       "label": "inputs + results"
     },
     {
+      "from": "rec",
+      "to": "base",
+      "label": "tg calibrate"
+    },
+    {
       "from": "run",
       "to": "cmp",
-      "label": "new sequence"
+      "label": "new calls"
     },
     {
       "from": "cmp",
-      "to": "ok",
-      "label": "same"
+      "to": "ver",
+      "label": "deviations"
     },
     {
-      "from": "cmp",
-      "to": "bad",
-      "label": "drift"
+      "from": "base",
+      "to": "ver"
     },
     {
-      "from": "bad",
+      "from": "ver",
+      "to": "rep",
+      "label": "three verdicts"
+    },
+    {
+      "from": "rep",
       "to": "dev"
     }
   ]
