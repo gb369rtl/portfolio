@@ -212,7 +212,7 @@
     "name": "Deep Research",
     "tagline": "research agent that checks each cited claim against its sources",
     "status": "shipped",
-    "summary": "A supervisor plans a question, parallel searchers read and store pages, and one writer call builds a report in which every fact cites one to three stored passages. A separate checker reads each claim against those passages, and what fails is rewritten or dropped and listed as not confirmed. Measured on one question so far, and no run with real models has finished yet.",
+    "summary": "A supervisor plans a question, parallel searchers read and store pages, and one writer call builds a report in which every fact cites one to three stored passages. A separate checker reads each claim against those passages, and what fails is rewritten or dropped and listed as not confirmed. Measured on one question so far: in its sixth run, one repair round recovered 11 of the 20 facts the first check failed.",
     "stack": ["Python", "LangGraph", "FastAPI", "PostgreSQL", "Server-Sent Events", "Docker Compose", "pytest"],
     "repo": "gb369rtl/deep-research",
     "live": "https://gb369rtl.github.io/deep-research/",
@@ -235,7 +235,7 @@
       {
         "type": "test",
         "scope": "runs",
-        "text": "114 of 137 facts passed the first check round in one run of one question, by the checker model, not audited by a person"
+        "text": "81 of 101 facts passed the first check and one repair round recovered 11 of the other 20, one run of one question, by the checker model"
       }
     ],
     "writeup": ["overview", "architecture", "technical", "build", "product"]
