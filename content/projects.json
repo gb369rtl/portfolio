@@ -374,6 +374,7 @@
     "summary": "Question answering over documents where every sentence carries a quote that code finds in its passage and a judge model checks for support. In one run of the default setup on 84 questions over ten documents, Claude Opus 5.5 got 83.1% of the answerable ones right, refused 7.0% wrongly, and refused all 13 the documents do not cover.",
     "stack": ["Python", "FastAPI", "NumPy", "PostgreSQL", "pgvector", "Docker", "GitHub Actions"],
     "repo": "gb369rtl/cited-answers",
+    "live": "https://gb369rtl.github.io/cited-answers/",
     "highlights": [
       {
         "type": "feat",

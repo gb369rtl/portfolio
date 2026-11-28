@@ -44,4 +44,4 @@ Not measured yet: questions about PDFs, other providers' answerers and embedders
 
 ## Where it stands
 
-Built and measured. The suite has 74 tests. The code is public on GitHub. There is no live demo yet.
+Built and measured. The suite has 89 tests. The code is public on GitHub, and a replay of recorded runs is online.

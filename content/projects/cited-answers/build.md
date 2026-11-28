@@ -13,7 +13,7 @@ The pages, the document reader, uploads, the JSON API and the container were add
 
 ## How it is tested
 
-The suite has 74 tests, over the pipeline, the gate, the pages and uploads, document status, permissions and PDFs. On every pull request and push to main a workflow runs them, builds the container, starts it and asks it a question. Among the behaviours they hold:
+The suite has 89 tests, over the pipeline, the gate, the pages and uploads, document status, permissions and PDFs. On every pull request and push to main a workflow runs them, builds the container, starts it and asks it a question. Among the behaviours they hold:
 
 - An answer whose only quote is invented becomes "not covered".
 - A restricted document cannot be reached by asking, by the reader's address, by the API or with a spoofed header.
