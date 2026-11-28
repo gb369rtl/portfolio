@@ -12,7 +12,7 @@ Added after that: the viewer for a folder of runs, cost by customer, user and da
 
 ## How it is tested
 
-The suite has 141 tests, all offline. They include usage read from the four providers' real response objects, the guard's limits and loops, two processes against one shared limit, and the spool through an outage and a killed process. A CI workflow is set up to run them and to build the viewer's image.
+The suite has 155 tests, all offline. They include usage read from the four providers' real response objects, the guard's limits and loops, two processes against one shared limit, and the spool through an outage and a killed process. A CI workflow is set up to run them and to build the viewer's image.
 
 ## Measured
 

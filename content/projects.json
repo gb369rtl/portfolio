@@ -279,6 +279,7 @@
     "summary": "A Python library that records an OpenTelemetry span for every model call and tool call, with tokens and cost on each model call. A guard inside the run reserves each call's worst case and stops the run, or moves it to a cheaper model, when that would cross the limit. A viewer reads the runs back and adds up cost by customer, user and day.",
     "stack": ["Python", "OpenTelemetry", "SQLite", "FastAPI", "Docker"],
     "repo": "gb369rtl/agent-tracer",
+    "live": "https://gb369rtl.github.io/agent-tracer/",
     "highlights": [
       {
         "type": "feat",
