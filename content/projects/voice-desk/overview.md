@@ -1,35 +1,45 @@
 ## What it is
 
-A voice support agent. The caller speaks, the agent looks things up with tools and answers in speech, and it stops talking the moment the caller interrupts.
+A voice support agent for a shop's customer desk. The caller speaks in the browser, the agent looks things up with tools and answers in speech, and it goes quiet when the caller talks over it.
 
 ## The problem
 
-Most voice bots feel slow, and they talk over people. The caller says something, waits two or three seconds, and then cannot stop the bot once it has started down the wrong path. People hang up.
+People who phone a line answered by a voice bot complain that it mishears them, is slow, talks over them, and stands between them and a person.
 
 ## How it works, in short
 
-Audio from the caller streams to the server. A voice detector marks where speech starts and stops. Speech-to-text runs while the caller is still talking, so the words are ready when they finish. The agent starts answering as text straight away, and each finished sentence is turned into audio and sent back at once. All through playback the server keeps listening. If the caller speaks, playback stops, the rest of the answer is thrown away, and the agent remembers only the part the caller actually heard.
+Audio from the caller streams to the server, where a voice detector marks speech. The audio so far is transcribed while the caller is still talking. The agent answers as text, and each finished sentence is turned into audio and sent back. If the caller speaks during playback, it pauses. Real words stop the answer, and the agent keeps only the part the caller heard. A cough or an "uh-huh" lets it carry on.
 
 ## What it covers
 
-- Audio both ways over one WebSocket
-- Voice detection and end-of-turn detection
-- Streaming speech-to-text, with partial text
-- An agent with tools for lookups, and a hand-off to a person
+- Voice detection, end-of-turn detection and partial text
+- An agent with four tools, and a hand-off record in place of a phone transfer
 - Speech sent back sentence by sentence
-- Interruption that stops playback within a fraction of a second
-- A read-back before acting on any number or name
-- A time budget for each stage, measured and published
+- Interruption that pauses playback, then stops or resumes it
+- A read-back before a spoken number is looked up, enforced in code
+- A console with a log of every call and its stage timings
 
 ## At a glance
 
-|           |                                                                |
-| --------- | -------------------------------------------------------------- |
-| Input     | A caller's voice                                               |
-| Output    | A spoken answer, or a hand-off to a person                     |
-| Stack     | Python, FastAPI, WebSockets, Silero VAD, faster-whisper, Piper |
-| Judged by | Time to first audio, and time from interruption to silence     |
+|           |                                                                                          |
+| --------- | ---------------------------------------------------------------------------------------- |
+| Input     | A caller's voice in the browser                                                          |
+| Output    | A spoken answer, or a hand-off record                                                    |
+| Stack     | Python, FastAPI, WebSockets, SQLite, Silero VAD, faster-whisper, Piper, Claude Haiku 5.5 |
+| Judged by | Time to first audio, and time from interruption to silence                               |
+
+## Measured
+
+On 2026-11-27, over 20 scripted calls with Claude Haiku 5.5 and the real speech engines, with a synthetic caller, no GPU, and no network or phone line:
+
+- First audio 1,377 ms after the caller stopped at the median and 2,272 ms at the 95th percentile
+- Interruption to silence 209 ms at the median over 8 interruptions, none missed
+- No wrong number acted on
+- All 20 calls completed, the booking call counted from a re-run: in the first run Whisper misheard the caller's name
+- The agent's own echo stopped its greeting in 7 of the 8 echo calls across the four runs on the real engines. The test does not count this as a false stop, and it is not fixed yet
+
+Not measured yet: real voices, a network or phone line, and whether a model's policy answers stay within the help articles.
 
 ## Where it stands
 
-Designed end to end. The speech parts reuse what I measured while building Pay Bot, which already takes spoken requests.
+Built and measured. The suite has 157 tests. The code is public on GitHub, and a replay of recorded calls is online.

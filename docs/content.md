@@ -73,18 +73,19 @@ A list of groups. Each group is one tape in the Skills section.
 
 A list of projects. The order here is the order everywhere: on the sphere, in the tree and in the list.
 
-| Field        | Meaning                                                                                             |
-| ------------ | --------------------------------------------------------------------------------------------------- |
-| `id`         | Lower-case words joined by hyphens. It names the branch (`project/<id>`) and the write-up folder    |
-| `name`       | The title on the book                                                                               |
-| `tagline`    | One line, used as the commit message                                                                |
-| `status`     | `shipped` or `design`. A design is drawn as a `docs` commit and marked on its cover                 |
-| `summary`    | Two or three sentences, shown beside the write-up                                                   |
-| `stack`      | A list of names                                                                                     |
-| `repo`       | `"owner/name"` for a public GitHub repository, or `null`. A public one gets a link and a README tab |
-| `sourceNote` | Optional: what to say in place of a link when the source is private                                 |
-| `highlights` | Lines written like commits. They are what the book shows when a tab has no write-up yet             |
-| `writeup`    | Which tabs the book has, from: `overview`, `architecture`, `technical`, `build`, `product`          |
+| Field        | Meaning                                                                                                         |
+| ------------ | --------------------------------------------------------------------------------------------------------------- |
+| `id`         | Lower-case words joined by hyphens. It names the branch (`project/<id>`) and the write-up folder                |
+| `name`       | The title on the book                                                                                           |
+| `tagline`    | One line, used as the commit message                                                                            |
+| `status`     | `shipped` or `design`. A design is drawn as a `docs` commit and marked on its cover                             |
+| `summary`    | Two or three sentences, shown beside the write-up                                                               |
+| `stack`      | A list of names                                                                                                 |
+| `repo`       | `"owner/name"` for a public GitHub repository, or `null`. A public one gets a link and a README tab             |
+| `live`       | Optional: the `https://` address of its demo, here a replay of recorded runs. It gets an "open the replay" link |
+| `sourceNote` | Optional: what to say in place of a link when the source is private                                             |
+| `highlights` | Lines written like commits. They are what the book shows when a tab has no write-up yet                         |
+| `writeup`    | Which tabs the book has, from: `overview`, `architecture`, `technical`, `build`, `product`                      |
 
 ## `projects/<id>/`
 

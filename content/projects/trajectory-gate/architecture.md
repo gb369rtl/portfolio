@@ -1,13 +1,17 @@
 ## What each part does
 
-- **Recorder.** A wrapper at the point where the agent calls a tool. It writes each call to a file.
-- **Approved recordings.** Files in the repository. Each is one case: an input, the expected steps, and optional rules.
-- **Replayer.** Stands in for every tool. It answers each call from the recording.
-- **Comparer.** Plain code. It lines up the new sequence against the approved one under the case's rules.
-- **GitHub Action.** Runs the cases, sets the check, and writes the comment.
+- **Recorder.** A wrapper where the agent calls a tool. It writes each run to a file.
+- **Approved recordings.** Files in the repository. Each is one case, with optional rules.
+- **Baseline.** `tg calibrate` replays the approved build and stores how often each case deviates.
+- **Replay.** Stands in for every tool and answers each call from the recording.
+- **Compare.** Plain code. It matches the new calls to the approved ones under the rules.
+- **Verdict.** Tests each case's deviations against its baseline.
+- **Report.** The comment, the job summary and the route diagrams.
+- **GitHub Action.** Runs the check and fails the job on a failed verdict.
 
 ## What crosses each arrow
 
-- **Recordings to replay.** The input for the agent, and a recorded result for each tool call.
-- **Replay to compare.** The sequence of calls the new build made, once per repeat.
-- **Compare to author.** Which case failed, which step, and in how many repeats.
+- **Recordings to replay.** The input, and a recorded result for each tool call.
+- **Replay to compare.** The calls the new build made, once per repeat.
+- **Baseline to verdict.** How often the approved build itself deviates.
+- **Report to author.** Which case failed, at which step, in how many runs.

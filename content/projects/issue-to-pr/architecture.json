@@ -1,5 +1,5 @@
 {
-  "note": "The loop in the middle is edit, test, retry. Only a passing run reaches the pull request, and only a person merges.",
+  "note": "The agent works in a container with no network, only its patch comes out, and the runner checks that patch in a fresh container before a draft pull request reaches a person.",
   "details": "architecture.md",
   "nodes": [
     {
@@ -9,71 +9,106 @@
       "row": 0
     },
     {
-      "id": "agent",
-      "label": "Coding agent",
+      "id": "app",
+      "label": "Web app, start and follow runs",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "id": "runner",
+      "label": "Runner, outside the sandbox",
       "col": 1,
       "row": 0
     },
     {
-      "id": "tools",
-      "label": "Repo and shell tools, MCP",
-      "col": 2,
-      "row": 0
-    },
-    {
-      "id": "box",
-      "label": "Docker sandbox",
-      "col": 2,
+      "id": "store",
+      "label": "Run store, SQLite",
+      "col": 1,
       "row": 1,
       "kind": "storage"
     },
     {
-      "id": "tests",
-      "label": "Test run",
+      "id": "agent",
+      "label": "Coding agent",
+      "col": 2,
+      "row": 0
+    },
+    {
+      "id": "tools",
+      "label": "MCP servers, repo, shell, tests",
       "col": 3,
       "row": 0
     },
     {
-      "id": "pr",
-      "label": "Pull request",
+      "id": "box",
+      "label": "Docker sandbox, no network",
+      "col": 3,
+      "row": 1
+    },
+    {
+      "id": "verdict",
+      "label": "Verdict, fresh container",
       "col": 4,
+      "row": 0
+    },
+    {
+      "id": "pr",
+      "label": "Draft pull request",
+      "col": 5,
       "row": 0
     },
     {
       "id": "rev",
       "label": "Reviewer",
       "col": 5,
-      "row": 0,
+      "row": 1,
       "kind": "person"
     }
   ],
   "edges": [
     {
       "from": "issue",
-      "to": "agent"
+      "to": "runner",
+      "label": "label or comment"
+    },
+    {
+      "from": "app",
+      "to": "runner",
+      "label": "new run"
+    },
+    {
+      "from": "runner",
+      "to": "store",
+      "label": "every step"
+    },
+    {
+      "from": "runner",
+      "to": "agent",
+      "label": "issue as data"
     },
     {
       "from": "agent",
       "to": "tools",
-      "label": "edit, run"
+      "label": "tool calls"
     },
     {
       "from": "tools",
       "to": "box"
     },
     {
-      "from": "tools",
-      "to": "tests"
+      "from": "box",
+      "to": "verdict",
+      "label": "patch only"
     },
     {
-      "from": "tests",
+      "from": "verdict",
       "to": "agent",
-      "label": "fail, retry"
+      "label": "failed, retry"
     },
     {
-      "from": "tests",
+      "from": "verdict",
       "to": "pr",
-      "label": "pass"
+      "label": "verified"
     },
     {
       "from": "pr",

@@ -1,68 +1,72 @@
 ## A run, step by step
 
-1. **Trigger.** Someone adds the label agent:fix to an issue. GitHub calls the app's webhook. The runner checks the signature, creates a run record and answers at once. The work happens in the background.
-2. **Prepare the sandbox.** The runner builds or reuses an image for the repository, clones it at the current commit of the default branch, and installs the dependencies. Then it restarts the container with the network off, as a non-root user, with limits on CPU, memory, processes and time.
-3. **Baseline.** It runs the test suite once before the agent touches anything and records which tests already fail. Those are not the agent's fault and are left out of the verdict.
-4. **Locate.** The agent reads the issue, searches the code, opens the files it needs, and writes a short plan: what is wrong, which files change, and which test will prove it.
-5. **Reproduce.** It writes or picks a test that fails for the reason in the issue, and runs it. If it cannot make a test fail, it stops and says so. A fix nobody can demonstrate does not become a pull request.
-6. **Fix.** It edits through patches. Each patch is checked to apply cleanly before it is applied.
-7. **Verify.** It runs the reproducing test, then the whole suite. The result comes back as structured data, not a wall of text.
-8. **Retry.** If something fails, the failure goes back to the agent. It has three attempts in total.
-9. **Review the diff.** Before anything leaves the sandbox, the runner checks the diff against fixed rules.
-10. **Open the pull request.** The runner pushes a branch named agent/issue-N and opens a pull request with the plan, the files changed, the test that failed before and passes now, the attempts used, and the cost.
-11. **Or stop.** When the attempts or a limit run out, it comments on the issue with what it tried and where it got stuck, and removes the label.
+1. **Trigger.** Someone adds the label `agent:fix` to an issue, or someone with write access comments `/agent fix`. The webhook checks GitHub's signature, queues the work and answers at once. A run can also start from the web app or the command line.
+2. **Duplicate check.** If an open pull request already references the issue, or it is assigned to someone else, the run does not start and the issue gets a comment saying why.
+3. **Prepare the sandbox.** The runner clones the default branch and builds or reuses an image: the code as one fresh commit with no history, and its dependencies installed while the network is on. It then starts a container with no network, an unprivileged user, every capability dropped, a read-only root, and limits on CPU, memory and processes.
+4. **Baseline.** The suite runs once before the agent starts, and so do the repository's own lint and type checks, if it names any. What already fails is recorded and left out of the verdict.
+5. **Locate, reproduce, fix.** The agent reads the issue, searches the code, and adds a test that fails for the reason in the issue. It runs its test and the suite, then calls `submit` with its plan and the name of the reproducing test. If it cannot reproduce the problem, it calls `give_up` and says so.
+6. **Verdict, outside the sandbox.** The runner takes the patch out, checks it against the diff rules, and replays it in a fresh container. With only the test part applied, the reproducing test must fail on an assertion or the reported exception, not an import or syntax error. With the whole patch it must pass, and the suite must have no new failures. Every changed source file must compile and import, no added line may use a name or module attribute that does not exist, and the repository's own checks that passed before must still pass.
+7. **Retry.** A failed check goes back to the agent as the result of its `submit` call. There are three attempts.
+8. **Draft pull request.** The runner commits the verified patch with a message it writes itself, pushes a branch named `agent/issue-N`, and opens a draft. The body gives the reason, the reproducing test and how it failed before, the files changed, how the fix was verified, and the limits used. The agent's plan comes last, as plain text in a code block.
+9. **Or stop.** With no verified fix, the runner comments on the issue with the status, the reason and what the agent last tried. Either way it removes the label.
+
+Steps 1, 2, 8 and 9 have run against a fake GitHub API and a local bare repository only, not yet on a real repository.
 
 ## The tools
 
-| Server | Tool        | What it does                                                                        |
-| ------ | ----------- | ----------------------------------------------------------------------------------- |
-| repo   | search_code | Text search across the repository                                                   |
-| repo   | read_file   | A file, or a range of lines                                                         |
-| repo   | list_dir    | Names in a directory                                                                |
-| repo   | apply_patch | Applies a unified diff after a dry run                                              |
-| repo   | diff        | The change so far                                                                   |
-| shell  | run         | One command, with a time limit and trimmed output                                   |
-| tests  | list_tests  | The tests the project has                                                           |
-| tests  | run_tests   | Runs a selection and returns what passed, what failed, and the tail of each failure |
+| Server | Tool        | What it does                                                        |
+| ------ | ----------- | ------------------------------------------------------------------- |
+| repo   | search_code | Text or regex search across the repository                          |
+| repo   | read_file   | A file, or a range of lines                                         |
+| repo   | list_dir    | Names in a directory                                                |
+| repo   | apply_patch | Applies a unified diff after a dry run                              |
+| repo   | diff        | The change so far                                                   |
+| shell  | run         | One command, with a time limit and trimmed output                   |
+| tests  | list_tests  | The tests the project has                                           |
+| tests  | run_tests   | Runs a selection and returns passed, failed and each failure's tail |
 
-Every tool declares whether it only reads. The servers speak MCP over standard input and output inside the container, so the same three servers work with any MCP client.
+Every tool declares whether it only reads, as an MCP annotation. The servers speak MCP over standard input and output inside the container. `submit` and `give_up` are not MCP. They are signals to the runner, which decides the outcome.
 
 ## Rules the diff must pass
 
-- No change to CI files, lock files or anything under .github
-- No existing test deleted, skipped or weakened. New tests are welcome.
-- A size limit, 300 changed lines to begin with
-- No new dependency unless it is called out at the top of the pull request
+- No change to CI files, lock files, anything under `.github`, test configuration such as `conftest.py`, or the configuration of the repository's own checks
+- No dependency change
+- No existing test deleted or skipped, and no net drop in assertion lines
+- At most 300 changed lines
 
-A diff that breaks a rule is not pushed. The run ends as a comment.
+A diff that breaks a rule is refused. The agent is told which rule and tries again. Any other edit to an existing test is not refused but **held for review**: the draft opens with a warning that names the test and shows the changed lines, and the runner runs the test's original version against the patched code.
+
+The rules do not read what the code does. A patch that passes them and the tests can still be wrong.
 
 ## What it keeps
 
-| Table | Fields                                                                                                  |
-| ----- | ------------------------------------------------------------------------------------------------------- |
-| runs  | repository, issue, base commit, status, attempts, tool calls, tokens, cost, duration, pull request link |
-| steps | run, order, tool, arguments, result summary, milliseconds                                               |
+Two SQLite tables. `runs` keeps the repository, issue, base commit, model, status, attempts, tool calls, tokens, cost, duration and pull request link. `steps` keeps every model call and tool call with its full arguments and result, its time, tokens and cost. A run is stored from its first second, and its steps can be exported as JSON Lines.
+
+## The web app
+
+A New run form takes a repository from an allowlist and an issue typed or pasted in. The run page follows the run live, can stop it, and leads with the verdict, the test evidence, the diff and the pull-request draft. A register lists every run. For machines without Docker it also offers a local sandbox, labelled as isolating nothing.
 
 ## Decisions, and what I turned down
 
-- **MCP for every tool.** I could call Python functions directly. Going through MCP makes the tools reusable from any client and puts one clear boundary between the agent and the sandbox.
-- **Reproduce first.** Without a failing test, passing tests prove nothing. This one rule removes most confident, wrong fixes.
-- **Tests as the judge, a person as the merger.** The agent never merges and cannot push to the default branch.
-- **The token stays outside.** Many designs give the sandbox a token so the agent can push. Here the runner pushes, so nothing inside the sandbox is worth stealing.
-- **No network during the run.** The agent cannot look things up, which costs some convenience. In return, text in an issue cannot make the agent send anything anywhere.
-- **Three attempts.** More attempts raise the resolve rate a little and the cost a lot. An agent still failing after three is usually on the wrong track.
+- **MCP for the sandbox tools.** I could call Python functions directly. Going through MCP puts one clear boundary between the agent and the sandbox.
+- **Reproduce first.** Without a failing test, passing tests prove nothing about the bug.
+- **The verdict is computed outside.** The agent's shell can edit anything in its own container, including the test configuration, so nothing it reports is trusted. No model judges the fix: the verdict comes from running tests.
+- **Tests as the judge, a person as the merger.** The agent never merges, and every pull request is a draft.
+- **The token stays outside.** The runner pushes, so the container never holds a token.
+- **No network in the Docker sandbox.** The agent cannot look things up. In return, text in an issue cannot make it send anything anywhere.
+- **Trusted comments only.** The model sees comments from the repository's owner, members and collaborators, and the issue author's comments up to the moment the run was asked for. The title and body are the ones from that moment. Hidden text is stripped, and the run log names every comment left out.
 
 ## When things go wrong
 
-| What happens                        | What the run does                                         |
-| ----------------------------------- | --------------------------------------------------------- |
-| Dependencies fail to install        | Stops before the agent starts and comments with the error |
-| The suite is already red            | Records the failing tests and ignores them in the verdict |
-| A test passes only on a re-run      | Marks it flaky and does not count it as fixed             |
-| The agent repeats one action        | The tool-call limit ends the run                          |
-| The issue asks for something unsafe | The diff rules stop it, and the comment names the rule    |
-| The time or cost limit is reached   | Ends the run and reports the last state                   |
+| What happens                                 | What the run does                                            |
+| -------------------------------------------- | ------------------------------------------------------------ |
+| Dependencies fail to install                 | Stops before the agent starts and comments with the error    |
+| The suite is already red                     | Records the failing tests and leaves them out of the verdict |
+| The reproducing test passes only on a re-run | Marks it flaky and fails that attempt                        |
+| An attempt uses all its tool calls           | The next attempt starts. On the last attempt the run ends    |
+| The agent misreads the issue                 | Not caught: its own test encodes the misreading              |
+| The time, cost or token limit is reached     | Ends the run and records the work so far                     |
 
 ## Limits per run
 
-Three attempts, 40 tool calls, 20 minutes, and a cost ceiling set per repository.
+Defaults: three attempts, 120 tool calls per attempt, 20 minutes, $5 and 6,000,000 tokens. Dollars and wall time are the main caps. Attempts, minutes and dollars can be set for each run.

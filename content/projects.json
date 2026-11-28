@@ -177,26 +177,32 @@
   {
     "id": "issue-to-pr",
     "name": "Issue to PR",
-    "tagline": "design for a coding agent that takes an issue to a pull request",
-    "status": "design",
-    "summary": "A coding agent that reads a GitHub issue, reproduces it with a failing test, fixes the code in a sandbox, and opens a pull request with its evidence. Every tool is reached over MCP.",
-    "stack": ["Python", "MCP", "Docker", "GitHub App", "pytest", "SWE-bench"],
-    "repo": null,
+    "tagline": "coding agent that turns an issue into a draft pull request",
+    "status": "shipped",
+    "summary": "A coding agent that reads a GitHub issue, reproduces it with a failing test and fixes the code in a Docker sandbox with no network. The runner replays the patch in a fresh container before a draft pull request opens for a person to review. The GitHub path has run against a fake GitHub only.",
+    "stack": ["Python", "MCP", "Docker", "FastAPI", "SQLite", "GitHub App", "pytest", "SWE-rebench"],
+    "repo": "gb369rtl/issue-to-pr",
+    "live": "https://gb369rtl.github.io/issue-to-pr/",
     "highlights": [
       {
-        "type": "docs",
+        "type": "feat",
         "scope": "mcp",
-        "text": "repository, shell and test tools exposed as MCP servers"
+        "text": "repository, shell and test tools as three MCP servers in a sandbox with no network"
       },
       {
-        "type": "docs",
-        "scope": "loop",
-        "text": "locate, reproduce, fix, verify, with three attempts at most"
+        "type": "feat",
+        "scope": "verdict",
+        "text": "each patch replayed in a fresh container, and edits to existing tests held for review"
       },
       {
-        "type": "docs",
-        "scope": "score",
-        "text": "resolve rate on SWE-bench Verified tasks and my own issue set"
+        "type": "test",
+        "scope": "bench",
+        "text": "own runner passed 5 of 5 SWE-rebench tasks and the hidden tests resolved 2 of 5, Claude Opus 5.5 at low effort; a first measurement, not a resolve rate"
+      },
+      {
+        "type": "test",
+        "scope": "suite",
+        "text": "tests over the MCP servers, the sandbox, the diff rules and the GitHub path"
       }
     ],
     "writeup": ["overview", "architecture", "technical", "build", "product"]
@@ -204,26 +210,32 @@
   {
     "id": "deep-research",
     "name": "Deep Research",
-    "tagline": "design for a supervisor agent that writes cited reports",
-    "status": "design",
-    "summary": "A supervisor agent that plans a question, sends searchers out in parallel, and writes a report in which every claim is checked against the passage it cites.",
-    "stack": ["Python", "LangGraph", "FastAPI", "PostgreSQL"],
-    "repo": null,
+    "tagline": "research agent that checks each cited claim against its sources",
+    "status": "shipped",
+    "summary": "A supervisor plans a question, parallel searchers read and store pages, and one writer call builds a report in which every fact cites one to three stored passages. A separate checker reads each claim against those passages, and what fails is rewritten or dropped and listed as not confirmed. Measured on one question so far, and no run with real models has finished yet.",
+    "stack": ["Python", "LangGraph", "FastAPI", "PostgreSQL", "Server-Sent Events", "Docker Compose", "pytest"],
+    "repo": "gb369rtl/deep-research",
+    "live": "https://gb369rtl.github.io/deep-research/",
     "highlights": [
       {
-        "type": "docs",
+        "type": "feat",
         "scope": "graph",
-        "text": "planner, parallel searchers, writer and checker passing typed state"
+        "text": "scope, plan, review, parallel searchers, gap check, write, check and release as one LangGraph run"
       },
       {
-        "type": "docs",
-        "scope": "cite",
-        "text": "every sentence in the report tied to a stored passage"
+        "type": "feat",
+        "scope": "check",
+        "text": "each claim read against its one to three stored passages, with the supporting words quoted"
       },
       {
-        "type": "docs",
-        "scope": "score",
-        "text": "citation precision and coverage on a fixed question set"
+        "type": "feat",
+        "scope": "cap",
+        "text": "a cost estimate before the search, and a spend cap that refuses any call that could pass it"
+      },
+      {
+        "type": "test",
+        "scope": "runs",
+        "text": "114 of 137 facts passed the first check round in one run of one question, by the checker model, not audited by a person"
       }
     ],
     "writeup": ["overview", "architecture", "technical", "build", "product"]
@@ -231,26 +243,32 @@
   {
     "id": "trajectory-gate",
     "name": "Trajectory Gate",
-    "tagline": "design for a CI gate that replays agent tool calls",
-    "status": "design",
-    "summary": "A check on every pull request that replays recorded agent runs and blocks the merge when the sequence of tool calls drifts from the approved one.",
-    "stack": ["Python", "pytest", "GitHub Actions", "OpenTelemetry"],
-    "repo": null,
+    "tagline": "CI gate that replays agent tool calls against approved runs",
+    "status": "shipped",
+    "summary": "A check for pull requests that change an agent. It replays recorded runs with every tool answered from the recording, and tests each case's tool calls against a baseline measured on the approved build. In one small study with Claude Haiku 5.5 on the sample agent, the gate failed 7 of 10 harmful changes and 3 of 10 harmless ones, but only 1 of the 7 on a case the change broke.",
+    "stack": ["Python", "FastAPI", "pytest", "GitHub Actions", "Docker"],
+    "repo": "gb369rtl/trajectory-gate",
+    "live": "https://gb369rtl.github.io/trajectory-gate/",
     "highlights": [
       {
-        "type": "docs",
-        "scope": "record",
-        "text": "record every run as an ordered list of tool calls"
-      },
-      {
-        "type": "docs",
+        "type": "feat",
         "scope": "replay",
-        "text": "replay approved runs offline against the new build"
+        "text": "approved runs replayed with every tool call answered from the recording"
       },
       {
-        "type": "docs",
-        "scope": "gate",
-        "text": "fail the check when a run skips, adds or reorders a step"
+        "type": "feat",
+        "scope": "verdict",
+        "text": "each case tested against its calibrated baseline, with an inconclusive verdict"
+      },
+      {
+        "type": "test",
+        "scope": "study",
+        "text": "7 of 10 harmful changes failed the gate, but only 1 of the 7 on a case the change broke, Claude Haiku 5.5, small study"
+      },
+      {
+        "type": "test",
+        "scope": "study",
+        "text": "false alarms on 3 of 10 harmless changes and 0 of 5 unchanged runs, same study"
       }
     ],
     "writeup": ["overview", "architecture", "technical", "build", "product"]
@@ -258,26 +276,32 @@
   {
     "id": "agent-tracer",
     "name": "Agent Tracer",
-    "tagline": "design for agent tracing with a budget guard",
-    "status": "design",
-    "summary": "OpenTelemetry spans for every model call and tool call, with cost on each one, and a guard that stops a runaway run or moves it to a cheaper model.",
-    "stack": ["Python", "OpenTelemetry", "Langfuse", "FastAPI"],
-    "repo": null,
+    "tagline": "agent tracing library with a budget check before every call",
+    "status": "shipped",
+    "summary": "A Python library that records an OpenTelemetry span for every model call and tool call, with tokens and cost on each model call. A guard inside the run reserves each call's worst case and stops the run, or moves it to a cheaper model, when that would cross the limit. A viewer reads the runs back and adds up cost by customer, user and day.",
+    "stack": ["Python", "OpenTelemetry", "SQLite", "FastAPI", "Docker"],
+    "repo": "gb369rtl/agent-tracer",
+    "live": "https://gb369rtl.github.io/agent-tracer/",
     "highlights": [
       {
-        "type": "docs",
-        "scope": "spans",
-        "text": "a span per call with tokens, latency and cost"
+        "type": "feat",
+        "scope": "guard",
+        "text": "worst-case reservation before every model call, with stop, downgrade or ask at a limit"
       },
       {
-        "type": "docs",
-        "scope": "budget",
-        "text": "stop, downgrade or ask at a cost, step or time limit"
+        "type": "feat",
+        "scope": "budgets",
+        "text": "limits per customer, user and day, shared across processes in SQLite"
       },
       {
-        "type": "docs",
-        "scope": "replay",
-        "text": "read any run back step by step from its trace"
+        "type": "perf",
+        "scope": "overhead",
+        "text": "81 µs median added per model call over 50,000 stub-model calls on a quiet server"
+      },
+      {
+        "type": "test",
+        "scope": "runaways",
+        "text": "10 of 10 scripted runaway runs stopped within their limit, on a scripted model"
       }
     ],
     "writeup": ["overview", "architecture", "technical", "build", "product"]
@@ -285,26 +309,32 @@
   {
     "id": "voice-desk",
     "name": "Voice Desk",
-    "tagline": "design for an interruptible voice support agent",
-    "status": "design",
-    "summary": "A voice support agent: speech in, tool calls, speech out, and it stops talking the moment the caller interrupts.",
-    "stack": ["Python", "FastAPI", "WebSockets", "Silero VAD", "faster-whisper", "Piper"],
-    "repo": null,
+    "tagline": "voice support agent that goes quiet when the caller talks",
+    "status": "shipped",
+    "summary": "A voice support agent in the browser: speech in, tool lookups, speech out sentence by sentence, on local speech models. It pauses when the caller talks over it, keeps only what they heard, and reads a spoken order number back before looking it up. Measured on 20 scripted calls with a synthetic caller, with no phone line.",
+    "stack": ["Python", "FastAPI", "WebSockets", "Silero VAD", "faster-whisper", "Piper", "SQLite", "Docker"],
+    "repo": "gb369rtl/voice-desk",
+    "live": "https://gb369rtl.github.io/voice-desk/",
     "highlights": [
       {
-        "type": "docs",
-        "scope": "stream",
-        "text": "streaming speech-to-text, agent and text-to-speech"
-      },
-      {
-        "type": "docs",
+        "type": "feat",
         "scope": "barge",
-        "text": "the caller can interrupt mid-sentence, and the agent remembers only what was heard"
+        "text": "playback pauses when the caller talks, then stops on real words or resumes after a cough"
       },
       {
-        "type": "docs",
+        "type": "feat",
+        "scope": "readback",
+        "text": "read-back of spoken order numbers enforced in code, with a keypad fallback"
+      },
+      {
+        "type": "perf",
         "scope": "latency",
-        "text": "a time budget for each stage, measured and published"
+        "text": "first audio 1,377 ms median with Claude Haiku 5.5 over 20 scripted calls, synthetic caller, no network"
+      },
+      {
+        "type": "test",
+        "scope": "calls",
+        "text": "no interruption missed and no wrong number acted on in 20 scripted calls"
       }
     ],
     "writeup": ["overview", "architecture", "technical", "build", "product"]
@@ -312,26 +342,32 @@
   {
     "id": "browser-agent",
     "name": "Browser Agent",
-    "tagline": "design for a browser fallback when an API fails",
-    "status": "design",
-    "summary": "An agent that finishes a task in a real browser when there is no API, or when the API fails, and reports success only after a separate check has seen evidence.",
-    "stack": ["Python", "Playwright", "FastAPI", "SQLite"],
-    "repo": null,
+    "tagline": "browser agent that reports done only on evidence",
+    "status": "shipped",
+    "summary": "Finishes a task in a real browser when there is no API, or when the API fails. Plain code checks every action against the task's limits, a network guard refuses other sites, and success is reported only after a separate check has seen evidence. Measured on its own three demo sites, not on live sites.",
+    "stack": ["Python", "Playwright", "FastAPI", "SQLite", "Docker", "GitHub Actions"],
+    "repo": "gb369rtl/browser-agent",
+    "live": "https://gb369rtl.github.io/browser-agent/",
     "highlights": [
       {
-        "type": "docs",
-        "scope": "route",
-        "text": "try the API first, fall back to the browser on error"
+        "type": "feat",
+        "scope": "gate",
+        "text": "every action checked in code against the task, and every request against its allowed sites"
       },
       {
-        "type": "docs",
-        "scope": "act",
-        "text": "drive a headless browser from page structure, not screenshots alone"
+        "type": "feat",
+        "scope": "handoff",
+        "text": "stops at a login or a bot check, a person takes over, and the same run resumes"
       },
       {
-        "type": "docs",
+        "type": "test",
         "scope": "check",
-        "text": "completion judged by evidence, never by the agent itself"
+        "text": "54 of 54 runs correct and 0 wrong completions for Claude Opus 5.5 and Haiku 5.5, 18 demo-site tasks run three times"
+      },
+      {
+        "type": "test",
+        "scope": "route",
+        "text": "an address change through a failing API applied twice in 0 of 4 injected faults"
       }
     ],
     "writeup": ["overview", "architecture", "technical", "build", "product"]
@@ -339,26 +375,32 @@
   {
     "id": "cited-answers",
     "name": "Cited Answers",
-    "tagline": "design for document answers with measured retrieval",
-    "status": "design",
-    "summary": "Question answering over documents where every sentence carries a verified quote, and retrieval and faithfulness are scored on every change.",
-    "stack": ["Python", "PostgreSQL", "pgvector", "FastAPI", "Ragas", "GitHub Actions"],
-    "repo": null,
+    "tagline": "document answers with every quote checked in code",
+    "status": "shipped",
+    "summary": "Question answering over documents where every sentence carries a quote that code finds in its passage and a judge model checks for support. In one run of the default setup on 84 questions over ten documents, Claude Opus 5.5 got 83.1% of the answerable ones right, refused 7.0% wrongly, and refused all 13 the documents do not cover.",
+    "stack": ["Python", "FastAPI", "NumPy", "PostgreSQL", "pgvector", "Docker", "GitHub Actions"],
+    "repo": "gb369rtl/cited-answers",
+    "live": "https://gb369rtl.github.io/cited-answers/",
     "highlights": [
       {
-        "type": "docs",
-        "scope": "index",
-        "text": "heading-aware splitting and hybrid search in PostgreSQL"
-      },
-      {
-        "type": "docs",
+        "type": "feat",
         "scope": "answer",
-        "text": "answers whose quotes are checked against the passage in code"
+        "text": "quotes checked in code, exactly, then normalised, then fuzzy, and unsupported sentences dropped"
       },
       {
-        "type": "docs",
+        "type": "feat",
+        "scope": "search",
+        "text": "hybrid search merged by rank, restricted passages left out before ranking"
+      },
+      {
+        "type": "test",
         "scope": "score",
-        "text": "recall, faithfulness and refusals gated in CI"
+        "text": "83.1% correct and 7.0% refused wrongly on 84 questions, Claude Opus 5.5, one run of the default setup"
+      },
+      {
+        "type": "test",
+        "scope": "refusal",
+        "text": "all 13 uncovered questions refused and every quote found in its passage"
       }
     ],
     "writeup": ["overview", "architecture", "technical", "build", "product"]

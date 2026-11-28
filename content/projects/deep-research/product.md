@@ -8,34 +8,38 @@ Analysts and engineers who need a first draft they can verify quickly.
 
 ## How someone uses it
 
-They type a question. A plan appears and they adjust it. They watch the searchers work and the list of sources grow. A few minutes later they have a report. Clicking a citation opens the exact passage, highlighted, with the date it was fetched. At the end there is a short list of things the agent looked for and could not confirm.
+They type a question. A plan appears with an estimate of its cost. They adjust it, choose what may be read, and can set a spend cap. They watch the searchers work and the list of sources grow, and can stop the run. In the report, clicking a citation opens the stored passage, with the checked words highlighted, its source type and the date it was fetched. At the end there is a list of what was searched for and not found, and what was found but not supported. The report exports as Markdown.
 
 ## In scope
 
-- Public web pages
+- Public web pages: the whole web, chosen sites, or only pages the person lists
 - A report with inline citations
-- A list of what could not be confirmed
+- A list of what was not confirmed
+- A hard spend cap
 
 ## Left out on purpose
 
 - Paywalled sources and anything that needs a login
 - Giving an opinion. The report states what the sources say.
+- Judging whether a source is right. The check tests a sentence against its passage.
 
 ## How success is judged
 
-- Citation precision and coverage on the question set
-- Whether a reader accepts a sentence after reading only its passage
-- Time and cost per report
+- Support rate and coverage over a question set, scored by a model from another family than the checker
+- Answer correctness on questions with known answers
+
+None of these is measured yet. What exists is five runs of one question: four on 2026-11-27 that each stopped at its spend cap, and one on 2026-11-28 that crashed on a bug, since fixed.
 
 ## Risks
 
-| Risk                                   | What stands in the way                                                                  |
-| -------------------------------------- | --------------------------------------------------------------------------------------- |
-| A sentence the source does not support | The checker, the repair loop, and my manual audit                                       |
-| A source that is itself wrong          | The report shows where each claim came from, so the reader can weigh it                 |
-| An old page presented as current       | Every passage carries the date it was fetched, and the published date when one is found |
-| Instructions hidden in a page          | Searchers have no tools beyond search and fetch                                         |
+| Risk                                   | What stands in the way                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------- |
+| A sentence the source does not support | The checker and the repair loop. The checker's error rate is unmeasured |
+| A source that is itself wrong          | Each source is labelled by type, by rules, beside its citation          |
+| An old page presented as current       | Every passage carries its fetch date, and a published date when found   |
+| Instructions hidden in a page          | Page text reaches a model only as quoted data                           |
+| A one-sided answer                     | On a contested question, one searcher looks for the evidence against    |
 
 ## What already exists
 
-The large assistants each have a research mode, and LangChain publishes an open one. What this build adds is that checking is a first-class step, and that everything read is kept, so any claim can be audited later.
+The large assistants each have a research mode, and LangChain publishes an open one. What this build adds is that checking is a first-class step, that the checker must quote the words it relied on, and that everything read is kept, so any claim can be audited later.

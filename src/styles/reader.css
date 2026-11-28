@@ -104,6 +104,21 @@
   font-size: max(11px, calc(13.5 * var(--u)));
   color: var(--text-faint);
 }
+/* a project with both a demo and a repository side by side, so a long summary still leaves room for both;
+   a note about a private source goes on its own line under them */
+.rd-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--u));
+}
+.rd-links .rd-link {
+  flex: 1 1 0;
+  padding: 0 calc(8 * var(--u));
+  text-align: center;
+}
+.rd-links .rd-private {
+  flex-basis: 100%;
+}
 .rd-readme {
   min-width: 0;
   overflow-y: auto;

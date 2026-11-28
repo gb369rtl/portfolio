@@ -1,14 +1,16 @@
 ## What each part does
 
-- **Audio gateway.** One WebSocket per call. It carries audio frames in and audio chunks out, and the small control messages: stop, and played.
-- **Speech to text.** The voice detector and faster-whisper. It produces partial text while the caller speaks, and decides when the turn has ended.
-- **Agent.** A short loop with tools. Its answer streams out as text.
-- **Text to speech.** Piper, one sentence at a time, each sentence cut into numbered chunks.
-- **Barge-in detector.** Listens to the caller's audio while the agent is speaking, and raises a stop.
+- **Call session.** One WebSocket per call. Audio frames and keypad digits come in. Numbered audio chunks go out, with pause, resume and stop.
+- **Voice detection.** Silero VAD marks each frame as speech or not.
+- **Speech to text, and end of turn.** faster-whisper transcribes the audio so far again and again. A rule on silence and text ends the turn.
+- **Agent.** A short loop with four tools. Read-back and the route to a person are rules in code.
+- **Text to speech.** Piper, one sentence at a time, each cut into numbered chunks.
+- **Barge-in check.** Part of the call session. It pauses playback when the caller speaks, then runs the recognizer on what they said.
+- **Call log.** SQLite: calls, turns, stage timings, tool calls and events.
 
 ## What crosses each arrow
 
-- **Caller to gateway.** Audio frames, with the echo of the agent's own voice already removed by the browser.
-- **Speech to text to agent.** One finished turn, as text.
-- **Agent to text to speech.** Sentences, as soon as each is complete.
-- **Detector to text to speech.** A stop, which also cancels the rest of the model's answer.
+- **Caller to call session.** Audio frames, after the browser's echo cancellation.
+- **Barge-in check to playback.** Pause first. Then stop on real words, or resume after a cough or an "uh-huh".
+- **Barge-in check to agent.** A stop cancels the model's stream and cuts the history at the last word heard.
+- **Desk tools to hand-off record.** A record of the call. No call is bridged.

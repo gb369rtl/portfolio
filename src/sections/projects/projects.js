@@ -403,7 +403,10 @@ allView.innerHTML =
         `<span>${esc(project.name)}</span><span class="st">${esc(project.status)}</span></button>`,
     )
     .join('') +
-  '<p class="all-key" aria-hidden="true"><i></i>shipped <i class="design"></i>design</p>' +
+  // the key explains the two marks; with no design in the list there is one mark and nothing to explain
+  (projects.some((project) => project.status === 'design')
+    ? '<p class="all-key" aria-hidden="true"><i></i>shipped <i class="design"></i>design</p>'
+    : '') +
   '<p class="all-note"><span class="when-mouse">Point at a name and the sphere turns to that book. Click it to read.</span>' +
   '<span class="when-touch">Tap a name to open its book.</span></p>';
 const allRows = [...allView.querySelectorAll('.all-row')];
