@@ -73,6 +73,21 @@ test('a status other than shipped or design is refused', () => {
   assert.ok(problems.some((problem) => /status must be one of/.test(problem)));
 });
 
+test('a demo address must be https, and may be left out', () => {
+  assert.deepEqual(
+    problemsAfter('projects.json', (projects) => {
+      projects[0].live = 'https://demo.example/';
+      projects[1].live = null;
+    }),
+    [],
+  );
+  const problems = problemsAfter('projects.json', (projects) => {
+    projects[0].live = 'http://demo.example/';
+  });
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /live must be/);
+});
+
 test('an arrow must join two boxes that exist', () => {
   const problems = problemsAfter('projects/pay-bot/architecture.json', (diagram) => {
     diagram.edges.push({ from: diagram.nodes[0].id, to: 'nowhere' });

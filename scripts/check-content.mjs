@@ -153,6 +153,11 @@ export function checkContent(root) {
         project.repo === null || /^[\w.-]+\/[\w.-]+$/.test(project.repo || ''),
         'repo must be null or "owner/name"',
       );
+      need(
+        where,
+        project.live === undefined || project.live === null || /^https:\/\/\S+$/.test(project.live),
+        'live must be left out, null, or an address that starts with https://',
+      );
       const folder = `projects/${project.id}`;
       for (const tab of project.writeup || []) {
         need(where, WRITEUP_TABS.includes(tab), `writeup lists "${tab}"; allowed: ${WRITEUP_TABS.join(', ')}`);

@@ -56,15 +56,24 @@ function loadReadme(project) {
   return readmes.get(project.id);
 }
 
+const linkHtml = (href, label) =>
+  `<a class="rd-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+
+/** Where a project can be tried and read: its running demo, its repository, or a note when there is neither. */
 const sourceHtml = (project) => {
-  if (project.repo) {
-    return `<a class="rd-link" href="https://github.com/${esc(project.repo)}" target="_blank" rel="noopener noreferrer">open on GitHub</a>`;
+  const links = [
+    project.live && linkHtml(project.live, 'open the demo'),
+    project.repo && linkHtml(`https://github.com/${project.repo}`, 'open on GitHub'),
+  ].filter(Boolean);
+  // a private source still gets its note, under the demo link if there is one
+  if (!project.repo) {
+    const note =
+      project.status === 'design'
+        ? 'Designed end to end. The Build tab has the order I am building it in.'
+        : project.sourceNote || 'private repository';
+    links.push(`<span class="rd-private">${esc(note)}</span>`);
   }
-  const note =
-    project.status === 'design'
-      ? 'Designed end to end. The Build tab has the order I am building it in.'
-      : project.sourceNote || 'private repository';
-  return `<span class="rd-private">${esc(note)}</span>`;
+  return links.length > 1 ? `<div class="rd-links">${links.join('')}</div>` : links[0];
 };
 
 /**

@@ -82,6 +82,7 @@ A list of projects. The order here is the order everywhere: on the sphere, in th
 | `summary`    | Two or three sentences, shown beside the write-up                                                   |
 | `stack`      | A list of names                                                                                     |
 | `repo`       | `"owner/name"` for a public GitHub repository, or `null`. A public one gets a link and a README tab |
+| `live`       | Optional: the `https://` address of a running demo. It gets an "open the demo" link in the book     |
 | `sourceNote` | Optional: what to say in place of a link when the source is private                                 |
 | `highlights` | Lines written like commits. They are what the book shows when a tab has no write-up yet             |
 | `writeup`    | Which tabs the book has, from: `overview`, `architecture`, `technical`, `build`, `product`          |

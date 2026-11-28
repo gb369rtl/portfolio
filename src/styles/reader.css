@@ -104,6 +104,12 @@
   font-size: max(11px, calc(13.5 * var(--u)));
   color: var(--text-faint);
 }
+/* a project with both a demo and a repository, or a demo and a note about its source */
+.rd-links {
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+}
 .rd-readme {
   min-width: 0;
   overflow-y: auto;
