@@ -243,9 +243,10 @@
     "name": "Trajectory Gate",
     "tagline": "CI gate that replays agent tool calls against approved runs",
     "status": "shipped",
-    "summary": "A check for pull requests that change an agent. It replays recorded runs with every tool answered from the recording, and tests each case's tool calls against a baseline measured on the approved build. One small study with Claude Haiku 5.5 on the sample agent caught 7 of 10 changes meant as harmful, and failed 3 of 10 meant as harmless and 0 of 5 unchanged runs, with wide intervals.",
+    "summary": "A check for pull requests that change an agent. It replays recorded runs with every tool answered from the recording, and tests each case's tool calls against a baseline measured on the approved build. In one small study with Claude Haiku 5.5 on the sample agent, the gate failed 7 of 10 harmful changes and 3 of 10 harmless ones, but only 1 of the 7 on a case the change broke.",
     "stack": ["Python", "FastAPI", "pytest", "GitHub Actions", "Docker"],
     "repo": "gb369rtl/trajectory-gate",
+    "live": "https://gb369rtl.github.io/trajectory-gate/",
     "highlights": [
       {
         "type": "feat",
@@ -260,7 +261,7 @@
       {
         "type": "test",
         "scope": "study",
-        "text": "7 of 10 harmful changes caught, Claude Haiku 5.5 on the sample agent, wide interval"
+        "text": "7 of 10 harmful changes failed the gate, but only 1 of the 7 on a case the change broke, Claude Haiku 5.5, small study"
       },
       {
         "type": "test",

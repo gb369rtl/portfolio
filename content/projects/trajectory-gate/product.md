@@ -28,7 +28,7 @@ The Action's check step has been run locally. A live check on a real pull reques
 
 By regressions caught, false alarms, and minutes added to CI.
 
-One study ran, on 2026-11-27, with Claude Haiku 5.5 on the sample agent. It caught 7 of 10 harmful changes, and raised false alarms on 3 of 10 harmless changes and on 0 of 5 runs of the unchanged agent (A/A). It is smaller than designed, so the intervals are wide. "Harmful" and "harmless" are by the change's intent, because the unchanged agent already left some cases wrong. Minutes added to CI are not measured yet.
+One study ran, on 2026-11-27, with Claude Haiku 5.5 on the sample agent. The gate failed 7 of 10 harmful changes, but only 1 of the 7 on a case the change broke, and raised false alarms on 3 of 10 harmless changes and on 0 of 5 runs of the unchanged agent (A/A). It is smaller than designed, so the intervals are wide. "Harmful" and "harmless" are by the change's intent, because the unchanged agent already left some cases wrong. Minutes added to CI are not measured yet.
 
 ## Risks
 

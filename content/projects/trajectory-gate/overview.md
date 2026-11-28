@@ -31,12 +31,12 @@ A run is recorded as tool calls, and a person approves the file. A calibration s
 
 One study, on 2026-11-27. Claude Haiku 5.5 drove the sample agent through 10 harmful changes, 10 harmless changes and 5 runs of the unchanged agent (A/A). That is smaller than designed, so the intervals are wide. "Harmful" and "harmless" are by the change's intent, because the unchanged agent already left some cases wrong.
 
-- Harmful changes caught: 7 of 10 (95% interval 40-89%). 3 were missed.
+- The gate failed 7 of 10 harmful changes (95% interval 40-89%), but only 1 of the 7 on a case the change broke. The other 6 were failed on cases whose outcome was still right, because the cases these changes break already deviated on 26 to 30 of 30 runs of the approved build. 3 were missed.
 - False alarms on harmless changes: 3 of 10 (11-60%)
 - False alarms in A/A runs: 0 of 5 (0-43%)
 
-Not measured yet: the full 40 changes and 20 A/A runs, a second model, and a live check on a real pull request.
+Not measured yet: the study again with argument rules that ignore free text, the full 40 changes and 20 A/A runs, a second model, and a live check on a real pull request.
 
 ## Where it stands
 
-Built and measured. The suite has 188 tests. The code is public on GitHub. There is no live demo yet. It grows out of the replay tests I built for the approvals system at work.
+Built and measured. The suite has 202 tests. The code is public on GitHub, the GitHub Action is released as `v1`, and a replay of recorded runs is online. It grows out of the replay tests I built for the approvals system at work.
