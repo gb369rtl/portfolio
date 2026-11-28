@@ -1,17 +1,18 @@
 ## What each part does
 
-- **Supervisor.** Turns the question into three to seven sub-questions and holds the state of the whole run.
-- **Searchers.** One per sub-question, running at the same time. Each may run a few searches and open a few pages, then returns findings.
-- **Fetcher.** Downloads a page, strips it to readable text, and splits it into passages.
-- **Store.** PostgreSQL. It holds pages, passages, findings, claims and verdicts.
-- **Writer.** Builds the report section by section. It is given passages by number and must cite by number.
-- **Checker.** Reads one claim and its passage and answers supported, partly, or not.
-- **API.** Starts a run, streams progress, and serves the report.
+- **Scope and plan.** The supervisor restates the question, sets its tier, and writes the sub-questions.
+- **Review.** The graph pauses. The person edits the plan and chooses the sources and a spend cap.
+- **Sources.** In a run limited to listed pages, fetches each one once and stores it.
+- **Searchers.** One per sub-question, plus one for the evidence against on a contested question, at the same time. Each searches and opens pages within a budget, then returns findings.
+- **Gap check.** The supervisor reads the findings once and may send one more wave of searchers.
+- **Store.** PostgreSQL. It holds runs, pages, passages, findings, and claims with their verdicts.
+- **Write.** One model call builds the report from the findings and their passages, citing by number.
+- **Check.** Reads each claim against its one to three passages. Repair happens here: failed sentences are rewritten or dropped, twice at most.
+- **Release.** Saves the report, with what failed under Not confirmed.
 
 ## What crosses each arrow
 
-- **Supervisor to searcher.** One sub-question and a budget.
-- **Searcher to store.** Pages and passages.
-- **Store to writer.** Passages with their numbers. The searchers' own reasoning is not passed on.
-- **Writer to checker.** One sentence and the passage it cites.
-- **Checker to writer.** The sentences that failed, each with a reason.
+- **Review to searchers.** One sub-question each, and a budget.
+- **Searchers to store.** Pages and passages.
+- **Store to write.** Passages with their numbers. The searchers' own reasoning is not passed on.
+- **Write to check.** Each fact as a claim that stands on its own, with the passages it cites.

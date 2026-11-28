@@ -1,34 +1,43 @@
 ## What it is
 
-A research agent that answers a hard question with a written report in which every sentence of findings points to the passage it came from. A second agent checks each sentence against that passage before the report is released.
+A research agent that answers a question with a written report. Every sentence that states a fact cites one to three passages that were fetched and stored. A separate checker reads each one against those passages before the report is released.
 
 ## The problem
 
-Model-written research reads well and cites badly. A link is missing, or it is there but the page does not say what the sentence claims. The reader has no fast way to tell a supported sentence from an invented one, so the whole report has to be checked again by hand.
+Model-written research reads well and cites badly. A link is missing, or it is there but the page does not say what the sentence claims. The whole report has to be checked again by hand.
 
 ## How it works, in short
 
-A supervisor breaks the question into sub-questions. Searchers work on them in parallel: they search, open pages and save what they read. Nothing reaches the writer except saved passages. The writer builds the report from those passages and attaches one to each claim. A checker then reads every claim next to its passage and sends the unsupported ones back. The report comes out with its sources, and with a list of what could not be confirmed.
+A supervisor breaks the question into sub-questions, and the person can edit the plan. Searchers work on them in parallel and save what they read. The writer gets their findings and the saved passages, and nothing else. A checker reads each claim next to its passages, and what fails is rewritten or dropped. The report comes out with its sources and a list of what was not confirmed.
 
 ## What it covers
 
-- A plan the user can see and change before the search starts
+- A plan the person can change before the search starts
+- The web, chosen sites, or only pages the person lists
 - Parallel searchers, each with a budget
-- Every page that was read, stored with its text and the time it was fetched
-- Writing from stored passages only
-- A separate checker for every claim
-- A report with inline citations, where each one opens the exact passage
-- A citation accuracy measured on a fixed question set
+- Every page that was read, stored with its text and fetch time
+- A separate checker that must quote the words it relied on
+- A cost estimate before the search, and a spend cap during it
 
 ## At a glance
 
-|           |                                                                     |
-| --------- | ------------------------------------------------------------------- |
-| Input     | One question                                                        |
-| Output    | A cited report, plus what could not be confirmed                    |
-| Stack     | Python, LangGraph, FastAPI, PostgreSQL                              |
-| Judged by | The share of cited sentences that the cited passage really supports |
+|           |                                                                       |
+| --------- | --------------------------------------------------------------------- |
+| Input     | One question                                                          |
+| Output    | A cited report, plus what was not confirmed                           |
+| Stack     | Python, LangGraph, FastAPI, PostgreSQL                                |
+| Judged by | Support rate over a question set, by a second model. Not measured yet |
+
+## Measured
+
+One question, run four times over six listed pages on 2026-11-27, with Claude Opus 5.5 as supervisor and writer and Claude Haiku 5.5 as checker. Every run stopped at its spend cap, so no repair round ran.
+
+- In run 4 the first check round passed 114 of 137 facts. That is the checker model's own judgement, not audited by a person.
+- All 59 citations in run 4 pointed to the six listed pages. That shows the limit held. It is not a citation accuracy score.
+- The runs spent $2.01, $0.11, $0.83 and $0.94 under caps of $2.40, $0.45, $1.10 and $1.10. None passed its cap, and none ran to the end.
+
+Not measured yet: support rate, coverage and answer correctness over a question set.
 
 ## Where it stands
 
-Designed end to end. It is the second of the three I am building.
+Built, and measured on one question so far. The suite has 91 tests. The repository is private for now, and there is no public demo yet.
