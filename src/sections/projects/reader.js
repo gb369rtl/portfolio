@@ -62,7 +62,7 @@ const linkHtml = (href, label) =>
 /** Where a project can be tried and read: its running demo, its repository, or a note when there is neither. */
 const sourceHtml = (project) => {
   const links = [
-    project.live && linkHtml(project.live, 'open the demo'),
+    project.live && linkHtml(project.live, 'open the replay'),
     project.repo && linkHtml(`https://github.com/${project.repo}`, 'open on GitHub'),
   ].filter(Boolean);
   // a private source still gets its note, under the demo link if there is one
