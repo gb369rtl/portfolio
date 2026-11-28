@@ -1,60 +1,92 @@
 {
-  "note": "Audio comes in on the left and the reply goes out on the right. The detector hears the caller speak during playback and stops the speech at once.",
+  "note": "Audio comes in on the left and each stage feeds the next, and while the reply plays the caller's speech pauses it until the check decides to stop or resume.",
   "details": "architecture.md",
   "nodes": [
     {
       "id": "caller",
-      "label": "Caller",
+      "label": "Caller, in the browser",
       "col": 0,
       "row": 0,
       "kind": "person"
     },
     {
-      "id": "ws",
-      "label": "Audio gateway",
+      "id": "session",
+      "label": "Call session, one WebSocket",
       "col": 1,
       "row": 0
     },
     {
-      "id": "stt",
-      "label": "Speech to text, and turn detection",
+      "id": "vad",
+      "label": "Voice detection",
       "col": 2,
       "row": 0
     },
     {
-      "id": "agent",
-      "label": "Agent, with lookup tools",
+      "id": "stt",
+      "label": "Speech to text, and end of turn",
       "col": 3,
       "row": 0
     },
     {
-      "id": "tts",
-      "label": "Text to speech",
+      "id": "agent",
+      "label": "Agent, read-back in code",
       "col": 4,
       "row": 0
     },
     {
-      "id": "out",
-      "label": "Reply audio",
+      "id": "tts",
+      "label": "Text to speech, by the sentence",
       "col": 5,
       "row": 0
     },
     {
+      "id": "store",
+      "label": "Call log, SQLite",
+      "col": 1,
+      "row": 1,
+      "kind": "storage"
+    },
+    {
       "id": "barge",
-      "label": "Barge-in detector",
+      "label": "Barge-in check, pause, then judge",
       "col": 3,
       "row": 1
+    },
+    {
+      "id": "play",
+      "label": "Playback, in the browser",
+      "col": 5,
+      "row": 1
+    },
+    {
+      "id": "tools",
+      "label": "Desk tools, lookups and hand-off",
+      "col": 4,
+      "row": 2
+    },
+    {
+      "id": "handoff",
+      "label": "Hand-off record, for a person to read",
+      "col": 5,
+      "row": 2,
+      "kind": "storage"
     }
   ],
   "edges": [
     {
       "from": "caller",
-      "to": "ws",
-      "label": "audio"
+      "to": "session",
+      "label": "audio, keypad"
     },
     {
-      "from": "ws",
-      "to": "stt"
+      "from": "session",
+      "to": "vad",
+      "label": "frames"
+    },
+    {
+      "from": "vad",
+      "to": "stt",
+      "label": "speech"
     },
     {
       "from": "stt",
@@ -67,18 +99,38 @@
       "label": "sentences"
     },
     {
-      "from": "tts",
-      "to": "out"
+      "from": "agent",
+      "to": "tools"
     },
     {
-      "from": "stt",
+      "from": "tts",
+      "to": "play",
+      "label": "numbered chunks"
+    },
+    {
+      "from": "session",
+      "to": "store",
+      "label": "turns, timings"
+    },
+    {
+      "from": "vad",
       "to": "barge",
       "label": "speech during playback"
     },
     {
       "from": "barge",
-      "to": "tts",
-      "label": "stop"
+      "to": "agent",
+      "label": "what was heard"
+    },
+    {
+      "from": "barge",
+      "to": "play",
+      "label": "pause, stop or resume"
+    },
+    {
+      "from": "tools",
+      "to": "handoff",
+      "label": "record"
     }
   ]
 }
