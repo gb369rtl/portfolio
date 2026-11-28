@@ -1,5 +1,5 @@
 {
-  "note": "Every call passes through the wrapper. Spans go out to the backend; the running cost goes to the guard, which can stop the run or move it to a cheaper model.",
+  "note": "Every call passes through the wrapper, which asks the guard first and writes each finished span to a run file the viewer reads and, when a backend is set, to a spool that sends it on.",
   "details": "architecture.md",
   "nodes": [
     {
@@ -15,40 +15,55 @@
       "row": 0
     },
     {
-      "id": "guard",
-      "label": "Budget guard",
-      "col": 0,
-      "row": 1
-    },
-    {
       "id": "model",
       "label": "Model and tools",
       "col": 2,
       "row": 0
     },
     {
-      "id": "otel",
-      "label": "OpenTelemetry export",
-      "col": 3,
-      "row": 0
+      "id": "guard",
+      "label": "Budget guard",
+      "col": 0,
+      "row": 1
     },
     {
-      "id": "store",
-      "label": "Trace backend",
-      "col": 4,
-      "row": 0,
+      "id": "shared",
+      "label": "Shared budgets, SQLite",
+      "col": 0,
+      "row": 2,
       "kind": "storage"
     },
     {
-      "id": "replay",
-      "label": "Replay and timeline",
-      "col": 5,
-      "row": 0
+      "id": "files",
+      "label": "Run files, OTLP JSON",
+      "col": 2,
+      "row": 1,
+      "kind": "storage"
+    },
+    {
+      "id": "spool",
+      "label": "Disk spool",
+      "col": 2,
+      "row": 2,
+      "kind": "storage"
+    },
+    {
+      "id": "store",
+      "label": "Trace backend, any OTLP",
+      "col": 3,
+      "row": 2,
+      "kind": "storage"
+    },
+    {
+      "id": "view",
+      "label": "Viewer and CLI",
+      "col": 3,
+      "row": 1
     },
     {
       "id": "eng",
       "label": "Engineer",
-      "col": 5,
+      "col": 4,
       "row": 1,
       "kind": "person"
     }
@@ -66,7 +81,7 @@
     {
       "from": "wrap",
       "to": "guard",
-      "label": "cost so far"
+      "label": "worst case"
     },
     {
       "from": "guard",
@@ -74,20 +89,30 @@
       "label": "stop or downgrade"
     },
     {
+      "from": "guard",
+      "to": "shared",
+      "label": "hold, settle"
+    },
+    {
       "from": "wrap",
-      "to": "otel",
-      "label": "spans"
+      "to": "files"
     },
     {
-      "from": "otel",
-      "to": "store"
+      "from": "wrap",
+      "to": "spool"
     },
     {
-      "from": "store",
-      "to": "replay"
+      "from": "spool",
+      "to": "store",
+      "label": "sends"
     },
     {
-      "from": "replay",
+      "from": "files",
+      "to": "view",
+      "label": "reads"
+    },
+    {
+      "from": "view",
       "to": "eng"
     }
   ]
