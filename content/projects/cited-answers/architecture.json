@@ -1,5 +1,5 @@
 {
-  "note": "The top row is the index and the scoring. The bottom row is one question. The same path that answers a person is the one the question set measures.",
+  "note": "The top row is the index and the scoring, the bottom row is one question, and the question set is scored on the same path that answers a person.",
   "details": "architecture.md",
   "nodes": [
     {
@@ -17,10 +17,29 @@
     },
     {
       "id": "store",
-      "label": "Postgres, pgvector",
+      "label": "Passage store, memory or Postgres",
       "col": 2,
       "row": 0,
       "kind": "storage"
+    },
+    {
+      "id": "set",
+      "label": "Question set, 84 questions",
+      "col": 4,
+      "row": 0,
+      "kind": "storage"
+    },
+    {
+      "id": "score",
+      "label": "Scorer",
+      "col": 5,
+      "row": 0
+    },
+    {
+      "id": "gate",
+      "label": "Quality gate, pull requests, nightly",
+      "col": 6,
+      "row": 0
     },
     {
       "id": "q",
@@ -37,28 +56,21 @@
     },
     {
       "id": "ans",
-      "label": "Answer with quotes",
+      "label": "Answerer, top six passages",
       "col": 3,
       "row": 1
     },
     {
-      "id": "set",
-      "label": "Question set",
-      "col": 3,
-      "row": 0,
-      "kind": "storage"
-    },
-    {
-      "id": "score",
-      "label": "Faithfulness, recall",
+      "id": "quote",
+      "label": "Quote check, in code",
       "col": 4,
-      "row": 0
+      "row": 1
     },
     {
-      "id": "ci",
-      "label": "CI check",
+      "id": "judge",
+      "label": "Support check, judge model",
       "col": 5,
-      "row": 0
+      "row": 1
     }
   ],
   "edges": [
@@ -84,16 +96,25 @@
       "to": "ans"
     },
     {
+      "from": "ans",
+      "to": "quote"
+    },
+    {
+      "from": "quote",
+      "to": "judge"
+    },
+    {
+      "from": "judge",
+      "to": "score",
+      "label": "checked answer"
+    },
+    {
       "from": "set",
       "to": "score"
     },
     {
-      "from": "ans",
-      "to": "score"
-    },
-    {
       "from": "score",
-      "to": "ci"
+      "to": "gate"
     }
   ]
 }
