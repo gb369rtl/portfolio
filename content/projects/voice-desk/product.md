@@ -33,13 +33,13 @@ The measured results are on the Build tab.
 
 ## Risks
 
-| Risk                                | What stands in the way                                          |
-| ----------------------------------- | --------------------------------------------------------------- |
-| Mishearing a number or a name       | Read-back before the lookup, in code, and a keypad for numbers  |
-| The agent interrupting itself       | Echo cancellation, and a check against the level being played   |
-| Cutting the caller off mid-sentence | End-of-turn detection that reads the text, not only the silence |
-| A slow answer                       | Every stage timed on every call. The slow tail is not solved    |
-| A made-up policy                    | Policy answers only from a help article that answers it         |
+| Risk                                | What stands in the way                                                                                                  |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Mishearing a number or a name       | Read-back before the lookup, in code, and a keypad for numbers                                                          |
+| The agent interrupting itself       | Echo cancellation and a level check. Not solved: on the real engines the echo stopped the greeting in 7 of 8 echo calls |
+| Cutting the caller off mid-sentence | End-of-turn detection that reads the text, not only the silence                                                         |
+| A slow answer                       | Every stage timed on every call. The slow tail is not solved                                                            |
+| A made-up policy                    | Policy answers only from a help article that answers it                                                                 |
 
 ## What already exists
 

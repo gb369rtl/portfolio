@@ -314,6 +314,7 @@
     "summary": "A voice support agent in the browser: speech in, tool lookups, speech out sentence by sentence, on local speech models. It pauses when the caller talks over it, keeps only what they heard, and reads a spoken order number back before looking it up. Measured on 20 scripted calls with a synthetic caller, with no phone line.",
     "stack": ["Python", "FastAPI", "WebSockets", "Silero VAD", "faster-whisper", "Piper", "SQLite", "Docker"],
     "repo": "gb369rtl/voice-desk",
+    "live": "https://gb369rtl.github.io/voice-desk/",
     "highlights": [
       {
         "type": "feat",

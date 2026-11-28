@@ -35,10 +35,11 @@ On 2026-11-27, over 20 scripted calls with Claude Haiku 5.5 and the real speech 
 - First audio 1,377 ms after the caller stopped at the median and 2,272 ms at the 95th percentile
 - Interruption to silence 209 ms at the median over 8 interruptions, none missed
 - No wrong number acted on
-- All 20 calls completed, one counted from its re-run after a bug fix
+- All 20 calls completed, the booking call counted from a re-run: in the first run Whisper misheard the caller's name
+- The agent's own echo stopped its greeting in 7 of the 8 echo calls across the four runs on the real engines. The test does not count this as a false stop, and it is not fixed yet
 
 Not measured yet: real voices, a network or phone line, and whether a model's policy answers stay within the help articles.
 
 ## Where it stands
 
-Built and measured. The suite has 145 tests. The code is public on GitHub. There is no live demo yet.
+Built and measured. The suite has 157 tests. The code is public on GitHub, and a replay of recorded calls is online.

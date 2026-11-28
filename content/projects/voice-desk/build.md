@@ -11,7 +11,7 @@
 
 ## How it is tested
 
-The suite has 145 tests. Several are whole calls run in real time. The tests of the real speech engines skip when the model files are not there. CI runs the suite, and builds and starts the Docker image.
+The suite has 157 tests. Several are whole calls run in real time. The tests of the real speech engines skip when the model files are not there. CI runs the suite, and builds and starts the Docker image.
 
 ## How it is measured
 
@@ -36,7 +36,9 @@ On a server on 2026-11-27, eight runs:
 | Real, silence only    | Stand-in                 | 1,090 / 1,184                  | 209                                      | 20 of 20        |
 | Real                  | Claude Haiku 5.5, low    | 1,377 / 2,272                  | 209                                      | 20 of 20        |
 
-"Low" and "default" are the model's effort. No interruption was missed and no wrong number was acted on in any run. The booking call failed in all eight server runs on a bug introduced that day. It was fixed and that call was run again alone, and the last column counts the re-run.
+"Low" and "default" are the model's effort. No interruption was missed and no wrong number was acted on in any run. The booking call failed in all eight server runs: in five on a bug introduced that day, since fixed, and in three on the real engines because Whisper misheard the caller's name. After the fix the booking call was run again alone in each configuration, and the last column counts that re-run.
+
+**The echo stopped the greeting.** Reading the calls back on 2026-11-28 showed that on the real speech engines the agent's own echo stopped its greeting in 7 of the 8 echo calls across the four runs. Whisper wrote the echo as words, and the double-talk check did not hold it back at the start of the call. The test counts a false stop only after a cough or a backchannel, so these are not in the table. The cause is not found or fixed yet. On the stand-in engines the echo paused nothing.
 
 ## Not measured yet
 
