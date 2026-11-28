@@ -182,6 +182,7 @@
     "summary": "A coding agent that reads a GitHub issue, reproduces it with a failing test and fixes the code in a Docker sandbox with no network. The runner replays the patch in a fresh container before a draft pull request opens for a person to review. The GitHub path has run against a fake GitHub only.",
     "stack": ["Python", "MCP", "Docker", "FastAPI", "SQLite", "GitHub App", "pytest", "SWE-rebench"],
     "repo": "gb369rtl/issue-to-pr",
+    "live": "https://gb369rtl.github.io/issue-to-pr/",
     "highlights": [
       {
         "type": "feat",

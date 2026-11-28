@@ -11,22 +11,22 @@
 
 ## How it is tested
 
-The suite has 154 tests, 19 of them Docker tests. All 154 passed on 2026-11-27. No test calls a real model, so the suite says nothing about how well an agent does. A CI workflow is set to run the suite and build the app's image on every push.
+The suite has 167 tests, some of them run in Docker. All 167 passed on 2026-11-28. No test calls a real model, so the suite says nothing about how well an agent does. A CI workflow is set to run the suite and build the app's image on every push.
 
 ## Measured
 
 One run on 2026-11-27: five SWE-rebench tasks, each from a different repository, with Claude Opus 5.5 at low effort in the Docker sandbox, graded by the benchmark's own harness with hidden tests the agent never saw.
 
-| Number                                 | Result                                                 |
-| -------------------------------------- | ------------------------------------------------------ |
-| Verified by the runner's own verdict   | 5 of 5                                                 |
-| Resolved by the hidden tests           | 2 of 5 (40%; 95% interval 12-77%)                      |
-| Verified, but failing the hidden tests | 3                                                      |
-| Held for review for a changed test     | 1 (it passed the hidden tests)                         |
-| Edited a file the real fix edited      | 5 of 5                                                 |
-| Cost in all                            | $1.38 ($0.09 to $0.38 a run)                           |
-| Cost per issue                         | $0.28 per attempted issue, $0.69 per resolved one      |
-| Median time per run                    | 8.3 minutes, including building the task's environment |
+| Number                                 | Result                                                                                                              |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Verified by the runner's own verdict   | 5 of 5                                                                                                              |
+| Resolved by the hidden tests           | 2 of 5 (40%; 95% interval 12-77%)                                                                                   |
+| Verified, but failing the hidden tests | 3                                                                                                                   |
+| Held for review for a changed test     | 1 (it passed the hidden tests)                                                                                      |
+| Edited a file the real fix edited      | 5 of 5                                                                                                              |
+| Cost in all                            | $1.38 ($0.09 to $0.38 a run)                                                                                        |
+| Cost per issue                         | $0.28 per attempted issue, $0.69 per resolved one                                                                   |
+| Median time per run                    | 8.3 minutes of the agent's own time, from its first step to the runner's verdict; 13.6 minutes from start to finish |
 
 Five tasks are a first measurement, not a resolve rate to quote. They are not comparable with published leaderboards: low effort instead of the default, a $0.65 cap per task, and tasks from April and May 2026, before the model's training cut-off (June 2026), so contamination is not ruled out. The first task drawn is not among the five: it ran twice with other settings and ran out of budget both times before a verified patch.
 
