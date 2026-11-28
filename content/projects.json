@@ -212,9 +212,10 @@
     "name": "Deep Research",
     "tagline": "research agent that checks each cited claim against its sources",
     "status": "shipped",
-    "summary": "A supervisor plans a question, parallel searchers read and store pages, and one writer call builds a report in which every fact cites one to three stored passages. A separate checker reads each claim against those passages, and what fails is rewritten or dropped and listed as not confirmed. Measured on one question so far, with every run stopped at its spend cap.",
+    "summary": "A supervisor plans a question, parallel searchers read and store pages, and one writer call builds a report in which every fact cites one to three stored passages. A separate checker reads each claim against those passages, and what fails is rewritten or dropped and listed as not confirmed. Measured on one question so far, and no run with real models has finished yet.",
     "stack": ["Python", "LangGraph", "FastAPI", "PostgreSQL", "Server-Sent Events", "Docker Compose", "pytest"],
     "repo": "gb369rtl/deep-research",
+    "live": "https://gb369rtl.github.io/deep-research/",
     "highlights": [
       {
         "type": "feat",

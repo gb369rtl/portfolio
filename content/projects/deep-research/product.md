@@ -28,7 +28,7 @@ They type a question. A plan appears with an estimate of its cost. They adjust i
 - Support rate and coverage over a question set, scored by a model from another family than the checker
 - Answer correctness on questions with known answers
 
-None of these is measured yet. What exists is four runs of one question on 2026-11-27, and each stopped at its spend cap.
+None of these is measured yet. What exists is five runs of one question: four on 2026-11-27 that each stopped at its spend cap, and one on 2026-11-28 that crashed on a bug, since fixed.
 
 ## Risks
 

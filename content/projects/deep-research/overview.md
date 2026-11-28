@@ -30,7 +30,7 @@ A supervisor breaks the question into sub-questions, and the person can edit the
 
 ## Measured
 
-One question, run four times over six listed pages on 2026-11-27, with Claude Opus 5.5 as supervisor and writer and Claude Haiku 5.5 as checker. Every run stopped at its spend cap, so no repair round ran.
+One question, run four times over six listed pages on 2026-11-27, with Claude Opus 5.5 as supervisor and writer and Claude Haiku 5.5 as checker. All four stopped at their spend cap, so no repair round ran. A fifth run on 2026-11-28, with a higher cap so the repair rounds could run, crashed after 41 s and $0.08 when a searcher returned its findings in the wrong shape. That bug is fixed, and no run with real models has finished yet.
 
 - In run 4 the first check round passed 114 of 137 facts. That is the checker model's own judgement, not audited by a person.
 - All 59 citations in run 4 pointed to the six listed pages. That shows the limit held. It is not a citation accuracy score.
@@ -40,4 +40,4 @@ Not measured yet: support rate, coverage and answer correctness over a question 
 
 ## Where it stands
 
-Built, and measured on one question so far. The suite has 91 tests. The code is public on GitHub. There is no live demo yet.
+Built, and measured on one question so far. The suite has 109 tests. The code is public on GitHub, and a replay of recorded runs is online.
