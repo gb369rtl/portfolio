@@ -11,7 +11,7 @@
 
 ## How it is tested
 
-The suite has 157 tests. Several are whole calls run in real time. The tests of the real speech engines skip when the model files are not there. CI runs the suite, and builds and starts the Docker image.
+The suite has 167 tests. Several are whole calls run in real time. The five tests of the real speech engines skip when the model files are not there. CI runs the suite, and builds and starts the Docker image.
 
 ## How it is measured
 
@@ -38,11 +38,27 @@ On a server on 2026-11-27, eight runs:
 
 "Low" and "default" are the model's effort. No interruption was missed and no wrong number was acted on in any run. The booking call failed in all eight server runs: in five on a bug introduced that day, since fixed, and in three on the real engines because Whisper misheard the caller's name. After the fix the booking call was run again alone in each configuration, and the last column counts that re-run.
 
-**The echo stopped the greeting.** Reading the calls back on 2026-11-28 showed that on the real speech engines the agent's own echo stopped its greeting in 7 of the 8 echo calls across the four runs. Whisper wrote the echo as words, and the double-talk check did not hold it back at the start of the call. The test counts a false stop only after a cough or a backchannel, so these are not in the table. The cause is not found or fixed yet. On the stand-in engines the echo paused nothing.
+**The echo stopped the greeting.** Reading the calls back on 2026-11-28 showed that on the real speech engines the agent's own echo stopped its greeting in 7 of the 8 echo calls across the four runs. Whisper wrote the echo as words, and the double-talk check did not hold it back at the start of the call. The test then counted a false stop only after a cough or a backchannel, so these are not in the table. On the stand-in engines the echo paused nothing.
+
+**The cause, and the fix.** An echo reaches the microphone a little after its audio plays. The check compared it with the audio playing at that moment, which after a loud word can be quieter, so the echo passed for the caller. In the test calls only the greeting's echo came back late. Now every echo call sends its echo 150 ms late, a false stop is any stop that no interruption caused, and the check also compares each frame with the loudest audio played in the last 500 ms.
+
+The twenty calls ran again on 2026-11-28 on the real speech engines with the rule-based agent, before and after the fix, both with the late echo and the new count. Other work was running on the server, so these are counts only, with no times.
+
+| Counted                                             | Before the fix | After the fix |
+| --------------------------------------------------- | -------------- | ------------- |
+| False stops in the twenty calls                     | 18             | 0             |
+| Greetings stopped by the echo, 8 echo calls         | 5 of 8         | 0 of 8        |
+| Echo stops in three more runs of the two echo calls | 32, 24, 26     | 0, 0, 0       |
+| Interruptions caught                                | 8 of 8         | 8 of 8        |
+| Wrong numbers acted on                              | 0              | 0             |
+| Calls completed                                     | 19 of 20       | 19 of 20      |
+
+The call not completed is the booking call: Whisper misheard the name, as before. The echo in these calls has one level, 22 dB below the agent's voice, and one delay. The check allows for an echo up to about 400 ms late. The speech is synthetic.
 
 ## Not measured yet
 
 - Real recorded audio: a microphone, the browser's own echo cancellation, accents
+- The echo in a real room, and an echo more than about 400 ms late, as some Bluetooth headsets have
 - Network time and a real phone line
 - The other providers' models
 - Whether a model's policy answers stay within the help articles
